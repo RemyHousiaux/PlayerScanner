@@ -1,6 +1,5 @@
 package org.example.model;
 
-
 import jakarta.persistence.*;
 
 @Entity
@@ -17,18 +16,19 @@ public class Player {
     @Column(length = 50)
     private String position;
 
-    @Column(length = 100)
-    private String teamName;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "team_id", nullable = false)
+    private Team team;
 
     public Player() {}
 
-    public Player(String name, String position, String teamName) {
+    public Player(String name, String position, Team team) {
         this.name = name;
         this.position = position;
-        this.teamName = teamName;
+        this.team = team;
     }
 
-    // Getters et Setters
+    // Getters / Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -38,8 +38,6 @@ public class Player {
     public String getPosition() { return position; }
     public void setPosition(String position) { this.position = position; }
 
-    public String getTeamName() { return teamName; }
-    public void setTeamName(String teamName) { this.teamName = teamName; }
-
+    public Team getTeam() { return team; }
+    public void setTeam(Team team) { this.team = team; }
 }
-
