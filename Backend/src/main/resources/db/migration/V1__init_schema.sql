@@ -14,7 +14,7 @@ CREATE TABLE players (
 
 CREATE TABLE matches (
                          id BIGSERIAL PRIMARY KEY,
-                         home_team VARCHAR(100) NOT NULL,
-                         away_team VARCHAR(100) NOT NULL,
+                         home_team BIGINT,
+                         away_team BIGINT,
                          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
