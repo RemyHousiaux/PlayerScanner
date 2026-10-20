@@ -1,6 +1,10 @@
 package org.example.model;
 
 import jakarta.persistence.*;
+import org.example.Enums.MatchStatus;
+import org.hibernate.annotations.ColumnDefault;
+
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Entity
@@ -10,29 +14,41 @@ public class Match {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "homeTeam", nullable = false)
+    @JoinColumn(name = "home_team_id", nullable = false)
     private Team homeTeam;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "away_team", nullable = false)
+    @JoinColumn(name = "away_team_id", nullable = false)
     private Team awayTeam;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
+
+    @Column(name = "match_date", nullable = false)
+    private LocalDateTime matchDate;
+
+    @Column(name = "qr_code_token", length = 100)
+    private String qrCodeToken;
+
+    @Enumerated(EnumType.STRING)
+    @ColumnDefault("'PROGRAMME'")
+    @Column(name = "status", columnDefinition = "match_status not null")
+    private MatchStatus status;
 
     public Match() {}
 
-    public Match(Team homeTeam, Team awayTeam) {
+    public Match(Team homeTeam, Team awayTeam, LocalDateTime matchDate) {
         this.homeTeam = homeTeam;
         this.awayTeam = awayTeam;
-        this.createdAt = LocalDateTime.now();
+        this.matchDate = matchDate;
     }
 
     @PrePersist
     protected void onCreate() {
         if (this.createdAt == null) {
-            this.createdAt = LocalDateTime.now();
+            this.createdAt = Instant.now();
         }
     }
 
@@ -44,8 +60,34 @@ public class Match {
     public void setHomeTeam(Team homeTeam) { this.homeTeam = homeTeam; }
 
     public Team getAwayTeam() { return awayTeam; }
+
     public void setAwayTeam(Team awayTeam) { this.awayTeam = awayTeam; }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public Instant getCreatedAt() { return createdAt; }
+
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+
+    public LocalDateTime getMatchDate() {
+        return matchDate;
+    }
+
+    public void setMatchDate(LocalDateTime matchDate) {
+        this.matchDate = matchDate;
+    }
+
+    public String getQrCodeToken() {
+        return qrCodeToken;
+    }
+
+    public void setQrCodeToken(String qrCodeToken) {
+        this.qrCodeToken = qrCodeToken;
+    }
+
+    public Object getStatus() {
+        return status;
+    }
+
+    public void setStatus(MatchStatus status) {
+        this.status = status;
+    }
 }

@@ -1,7 +1,8 @@
 package org.example.model;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+
+import java.time.Instant;
 
 @Entity
 @Table(name = "clubs")
@@ -14,22 +15,19 @@ public class Club {
     @Column(nullable = false, unique = true, length = 100)
     private String name;
 
-    @Column(length = 100)
-    private String city;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     public Club() {}
 
-    public Club(String name, String city) {
+    public Club(String name) {
         this.name = name;
-        this.city = city;
     }
 
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) this.createdAt = LocalDateTime.now();
+        if (this.createdAt == null) this.createdAt = Instant.now();
     }
 
     // Getters / Setters
@@ -39,9 +37,7 @@ public class Club {
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
 
-    public String getCity() { return city; }
-    public void setCity(String city) { this.city = city; }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public Instant getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

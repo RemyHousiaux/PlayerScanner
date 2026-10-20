@@ -1,7 +1,8 @@
 package org.example.model;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,14 +18,11 @@ public class Team {
     @Column(nullable = false, length = 100)
     private String name;
 
-    @Column(length = 50)
-    private String category;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "club_id", nullable = false)
     private Club club;
 
-    // ⭐ Un seul coach par équipe
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "coach_id", nullable = false)
     private User coach;
@@ -33,20 +31,19 @@ public class Team {
     private List<Player> players = new ArrayList<>();
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     public Team() {}
 
-    public Team(String name, String category, Club club, User coach) {
+    public Team(String name, Club club, User coach) {
         this.name = name;
-        this.category = category;
         this.club = club;
         this.coach = coach;
     }
 
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) this.createdAt = LocalDateTime.now();
+        if (this.createdAt == null) this.createdAt = Instant.now();
     }
 
     // Getters / Setters
@@ -55,9 +52,6 @@ public class Team {
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
-
-    public String getCategory() { return category; }
-    public void setCategory(String category) { this.category = category; }
 
     public Club getClub() { return club; }
     public void setClub(Club club) { this.club = club; }
@@ -68,6 +62,6 @@ public class Team {
     public List<Player> getPlayers() { return players; }
     public void setPlayers(List<Player> players) { this.players = players; }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public Instant getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

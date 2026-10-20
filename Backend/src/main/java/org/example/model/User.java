@@ -1,13 +1,16 @@
 package org.example.model;
 
 import jakarta.persistence.*;
+import org.example.Enums.UserRole;
+
+import java.time.Instant;
 
 @Entity
 @Table(name = "users")
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
     @Column(name = "username",nullable = false,unique = true,length = 50)
     private String username;
@@ -15,17 +18,32 @@ public class User {
     @Column(name = "email", nullable = false, unique = true,length = 100)
     private String email;
 
+    @Column(name = "password_hash",length = 255,nullable = false)
+    private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private String role;
+    private UserRole role;
+
+    @Column(name = "created_at")
+    private Instant createdAt;
 
     public User(){
 
     }
 
-    public User(String username, String email, String role){
+    public User(String username, String email, UserRole role, String passwordHash){
         this.username = username;
         this.email = email;
         this.role = role;
+        this.passwordHash = passwordHash;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = Instant.now();
+        }
     }
 
     // Getters et Setters
@@ -38,6 +56,14 @@ public class User {
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 
-    public String getRole() { return role; }
-    public void setRole(String role) { this.role = role; }
+    public UserRole getRole() { return role; }
+    public void setRole(UserRole role) { this.role = role; }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
 }
