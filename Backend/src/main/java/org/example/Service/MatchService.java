@@ -1,7 +1,10 @@
 package org.example.Service;
 
 import jakarta.transaction.Transactional;
+import org.example.Enums.PositionOnField;
 import org.example.model.Match;
+import org.example.model.MatchPlayer;
+import org.example.model.Player;
 import org.example.model.Team;
 import org.example.repository.MatchPlayerRepository;
 import org.example.repository.MatchRepository;
@@ -15,14 +18,14 @@ import java.time.LocalDateTime;
 public class MatchService {
 
     private final MatchRepository matchRepository;
-    private final MatchPlayerRepository matchPlayer;
+    private final MatchPlayerRepository matchPlayerRepository;
     private final TeamRepository teamRepository;
     private final PlayerRepository playerRepository;
 
 
-    public MatchService(MatchRepository matchRepository, MatchPlayerRepository matchPlayer, TeamRepository teamRepository, PlayerRepository playerRepository) {
+    public MatchService(MatchRepository matchRepository, MatchPlayerRepository matchPlayerRepository, TeamRepository teamRepository, PlayerRepository playerRepository) {
         this.matchRepository = matchRepository;
-        this.matchPlayer = matchPlayer;
+        this.matchPlayerRepository = matchPlayerRepository;
         this.teamRepository = teamRepository;
         this.playerRepository = playerRepository;
     }
@@ -39,6 +42,16 @@ public class MatchService {
         match.setAwayTeam(awayTeam);
         match.setMatchDate(matchDate);
         return matchRepository.save(match);
+    }
+
+    @Transactional
+    public MatchPlayer addPlayerToMatch(Long matchId, Long playerId, PositionOnField positionOnField){
+        Match match = matchRepository.findById(matchId).orElseThrow(() -> new RuntimeException("Match introuvable avec l'id : " + matchId));
+
+        Player player = playerRepository.findById(playerId).orElseThrow(() -> new RuntimeException("Joueur introuvable avec l'id : " + playerId));
+
+        MatchPlayer matchPlayer = new MatchPlayer(match,player,positionOnField);
+        return matchPlayerRepository.save(matchPlayer);
     }
 
 }
