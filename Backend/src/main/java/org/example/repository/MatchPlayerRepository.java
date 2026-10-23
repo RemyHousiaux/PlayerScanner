@@ -9,5 +9,4 @@ import java.util.List;
 
 @Repository
 public interface MatchPlayerRepository extends JpaRepository<MatchPlayer, Long> {
-    List<MatchPlayer> findByMatchId(Long matchId);
 }

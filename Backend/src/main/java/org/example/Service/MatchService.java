@@ -54,4 +54,9 @@ public class MatchService {
         return matchPlayerRepository.save(matchPlayer);
     }
 
+    @Transactional
+    public Match getMatchById(Long matchId){
+        return matchRepository.findById(matchId).orElseThrow(() -> new RuntimeException("Match introuvable avec l'id : " + matchId));
+    }
+
 }
