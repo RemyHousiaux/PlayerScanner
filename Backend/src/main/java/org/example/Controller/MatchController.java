@@ -43,9 +43,9 @@ public class MatchController {
         return ResponseEntity.ok(match);
     }
 
-    @PostMapping("/{id}/player")
-    public ResponseEntity<MatchPlayer> addPlayerToMatch(@RequestBody AddPlayerRequest request) {
-        MatchPlayer matchPlayer = matchService.addPlayerToMatch(request.playerId, request.playerId, request.positionOnField);
+    @PostMapping("/{id}/players")
+    public ResponseEntity<MatchPlayer> addPlayerToMatch(@PathVariable Long id, @RequestBody AddPlayerRequest request) {
+        MatchPlayer matchPlayer = matchService.addPlayerToMatch(id, request.playerId, request.positionOnField);
         return ResponseEntity.ok(matchPlayer);
     }
 

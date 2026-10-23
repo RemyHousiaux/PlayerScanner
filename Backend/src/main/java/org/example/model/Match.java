@@ -34,8 +34,8 @@ public class Match {
 
     @Enumerated(EnumType.STRING)
     @ColumnDefault("'PROGRAMME'")
-    @Column(name = "status", columnDefinition = "match_status not null")
-    private MatchStatus status;
+    @Column(name = "status", nullable = false, length = 50)
+    private MatchStatus status = MatchStatus.PROGRAMME;
 
     public Match() {}
 
@@ -49,6 +49,9 @@ public class Match {
     protected void onCreate() {
         if (this.createdAt == null) {
             this.createdAt = Instant.now();
+        }
+        if (this.status == null) {
+            this.status = MatchStatus.PROGRAMME;
         }
     }
 
@@ -83,7 +86,7 @@ public class Match {
         this.qrCodeToken = qrCodeToken;
     }
 
-    public Object getStatus() {
+    public MatchStatus getStatus() {
         return status;
     }
 
