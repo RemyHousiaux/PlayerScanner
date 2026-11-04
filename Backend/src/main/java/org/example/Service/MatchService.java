@@ -1,5 +1,7 @@
 package org.example.Service;
 
+import jakarta.persistence.EntityGraph;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.example.Enums.PositionOnField;
 import org.example.model.Match;
@@ -13,6 +15,8 @@ import org.example.repository.TeamRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class MatchService {
@@ -21,13 +25,16 @@ public class MatchService {
     private final MatchPlayerRepository matchPlayerRepository;
     private final TeamRepository teamRepository;
     private final PlayerRepository playerRepository;
+    private final EntityManager entityManager;
 
 
-    public MatchService(MatchRepository matchRepository, MatchPlayerRepository matchPlayerRepository, TeamRepository teamRepository, PlayerRepository playerRepository) {
+
+    public MatchService(MatchRepository matchRepository, MatchPlayerRepository matchPlayerRepository, TeamRepository teamRepository, PlayerRepository playerRepository, EntityManager entityManager) {
         this.matchRepository = matchRepository;
         this.matchPlayerRepository = matchPlayerRepository;
         this.teamRepository = teamRepository;
         this.playerRepository = playerRepository;
+        this.entityManager = entityManager;
     }
 
 
@@ -56,7 +63,19 @@ public class MatchService {
 
     @Transactional
     public Match getMatchById(Long matchId){
-        return matchRepository.findById(matchId).orElseThrow(() -> new RuntimeException("Match introuvable avec l'id : " + matchId));
+        EntityGraph<Match> graph = entityManager.createEntityGraph(Match.class);
+        graph.addAttributeNodes("homeTeam", "awayTeam");
+
+        Map<String, Object> hints = new HashMap<>();
+        hints.put("javax.persistence.fetchgraph", graph);
+
+        Match match = entityManager.find(Match.class, matchId, hints);
+
+        if (match == null){
+            throw new RuntimeException("Match introuvable avec l'id :" + matchId);
+        }
+
+        return match;
     }
 
 }

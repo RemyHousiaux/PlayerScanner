@@ -20,6 +20,8 @@ public class MatchController {
         this.matchService = matchService;
     }
 
+
+    //DTO
     public static class MatchCreateRequest {
         public Long homeTeamId;
         public Long awayTeamId;
@@ -31,14 +33,17 @@ public class MatchController {
         public PositionOnField positionOnField;
     }
 
+
+    //Method REST
     @PostMapping
     public ResponseEntity<Match> createMatch(@RequestBody MatchCreateRequest request) {
         Match match = matchService.createMatch(request.homeTeamId, request.awayTeamId, request.matchDate);
+
         return ResponseEntity.ok(match);
     }
 
-    @GetMapping
-    public ResponseEntity<Match> getMatchById(@RequestParam Long matchId) {
+    @GetMapping("/{matchId}")
+    public ResponseEntity<Match> getMatchById(@PathVariable Long matchId) {
         Match match = matchService.getMatchById(matchId);
         return ResponseEntity.ok(match);
     }
