@@ -3,7 +3,8 @@ package org.example.Service;
 import jakarta.persistence.EntityGraph;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
-import org.example.Enums.PositionOnField;
+import org.example.Enums.MatchPlayerRole;
+import org.example.dto.MatchResponse;
 import org.example.model.Match;
 import org.example.model.MatchPlayer;
 import org.example.model.Player;
@@ -52,17 +53,17 @@ public class MatchService {
     }
 
     @Transactional
-    public MatchPlayer addPlayerToMatch(Long matchId, Long playerId, PositionOnField positionOnField){
+    public MatchPlayer addPlayerToMatch(Long matchId, Long playerId, MatchPlayerRole role){
         Match match = matchRepository.findById(matchId).orElseThrow(() -> new RuntimeException("Match introuvable avec l'id : " + matchId));
 
         Player player = playerRepository.findById(playerId).orElseThrow(() -> new RuntimeException("Joueur introuvable avec l'id : " + playerId));
 
-        MatchPlayer matchPlayer = new MatchPlayer(match,player,positionOnField);
+        MatchPlayer matchPlayer = new MatchPlayer(match,player,role);
         return matchPlayerRepository.save(matchPlayer);
     }
 
     @Transactional
-    public Match getMatchById(Long matchId){
+    public MatchResponse getMatchById(Long matchId){
         EntityGraph<Match> graph = entityManager.createEntityGraph(Match.class);
         graph.addAttributeNodes("homeTeam", "awayTeam");
 
@@ -75,7 +76,7 @@ public class MatchService {
             throw new RuntimeException("Match introuvable avec l'id :" + matchId);
         }
 
-        return match;
+        return MatchResponse.from(match, matchPlayerRepository.findAllWithPlayerByMatchId(matchId));
     }
 
 }

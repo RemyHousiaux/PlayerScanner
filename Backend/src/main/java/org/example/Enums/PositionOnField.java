@@ -7,8 +7,10 @@ public enum PositionOnField {
     DEFENSEUR_CENTRALE("Défenseur Centrale"),
     MILIEU_GAUCHE("Milieu Gauche"),
     MILIEU_DROIT("Milieu Droit"),
+    MILIEU("Milieu"),
     MILIEU_OFFENSIF("Milieu Offensif"),
     MILIEU_DEFENSIF("Milieu Défensif"),
+    AILIER("Ailier"),
     ATTAQUANT("Attaquant");
 
     private final String label;

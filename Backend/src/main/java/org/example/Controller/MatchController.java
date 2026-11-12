@@ -1,7 +1,8 @@
 package org.example.Controller;
 
-import org.example.Enums.PositionOnField;
+import org.example.Enums.MatchPlayerRole;
 import org.example.Service.MatchService;
+import org.example.dto.MatchResponse;
 import org.example.model.Match;
 import org.example.model.MatchPlayer;
 import org.springframework.http.ResponseEntity;
@@ -30,9 +31,8 @@ public class MatchController {
 
     public static class AddPlayerRequest {
         public Long playerId;
-        public PositionOnField positionOnField;
+        public MatchPlayerRole role;
     }
-
 
     //Method REST
     @PostMapping
@@ -43,14 +43,13 @@ public class MatchController {
     }
 
     @GetMapping("/{matchId}")
-    public ResponseEntity<Match> getMatchById(@PathVariable Long matchId) {
-        Match match = matchService.getMatchById(matchId);
-        return ResponseEntity.ok(match);
+    public ResponseEntity<MatchResponse> getMatchById(@PathVariable Long matchId) {
+        return ResponseEntity.ok(matchService.getMatchById(matchId));
     }
 
     @PostMapping("/{id}/players")
     public ResponseEntity<MatchPlayer> addPlayerToMatch(@PathVariable Long id, @RequestBody AddPlayerRequest request) {
-        MatchPlayer matchPlayer = matchService.addPlayerToMatch(id, request.playerId, request.positionOnField);
+        MatchPlayer matchPlayer = matchService.addPlayerToMatch(id, request.playerId, request.role);
         return ResponseEntity.ok(matchPlayer);
     }
 

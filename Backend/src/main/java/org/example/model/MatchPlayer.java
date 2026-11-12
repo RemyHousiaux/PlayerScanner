@@ -1,7 +1,7 @@
 package org.example.model;
 
 import jakarta.persistence.*;
-import org.example.Enums.PositionOnField;
+import org.example.Enums.MatchPlayerRole;
 
 @Entity
 @Table(name = "match_players")
@@ -20,11 +20,11 @@ public class MatchPlayer {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role_in_match",length = 50)
-    private PositionOnField role;
+    private MatchPlayerRole role;
 
     public MatchPlayer() {}
 
-    public MatchPlayer(Match match, Player player, PositionOnField role) {
+    public MatchPlayer(Match match, Player player, MatchPlayerRole role) {
         this.match = match;
         this.player = player;
         this.role = role;
@@ -51,10 +51,10 @@ public class MatchPlayer {
         this.player = player;
     }
 
-    public PositionOnField getRole() {
+    public MatchPlayerRole getRole() {
         return role;
     }
-    public void setRole(PositionOnField role) {
+    public void setRole(MatchPlayerRole role) {
         this.role = role;
     }
 }
