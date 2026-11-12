@@ -39,7 +39,7 @@ public record MatchResponse(
             Player player = matchPlayer.getPlayer();
             return new PlayerInMatch(
                     player.getId(),
-                    matchPlayer.getMatch().getId(),
+                    matchPlayer.getPlayer().getTeam().getId(),
                     player.getFirstName(),
                     player.getLastName(),
                     matchPlayer.getRole()
