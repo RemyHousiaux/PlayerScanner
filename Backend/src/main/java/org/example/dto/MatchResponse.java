@@ -1,5 +1,6 @@
 package org.example.dto;
 
+import org.antlr.v4.runtime.misc.NotNull;
 import org.example.Enums.MatchStatus;
 import org.example.Enums.MatchPlayerRole;
 import org.example.model.Match;
@@ -51,5 +52,7 @@ public record MatchResponse(
         private static TeamSummary from(Team team) {
             return new TeamSummary(team.getId(), team.getName(), team.getClub().getName());
         }
+
     }
+
 }

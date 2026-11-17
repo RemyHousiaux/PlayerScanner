@@ -4,6 +4,7 @@ import jakarta.persistence.EntityGraph;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.example.Enums.MatchPlayerRole;
+import org.example.dto.AddPlayerToMatchResponse;
 import org.example.dto.MatchResponse;
 import org.example.model.Match;
 import org.example.model.MatchPlayer;
@@ -53,13 +54,21 @@ public class MatchService {
     }
 
     @Transactional
-    public MatchPlayer addPlayerToMatch(Long matchId, Long playerId, MatchPlayerRole role){
+    public AddPlayerToMatchResponse addPlayerToMatch(Long matchId, Long playerId, MatchPlayerRole role){
         Match match = matchRepository.findById(matchId).orElseThrow(() -> new RuntimeException("Match introuvable avec l'id : " + matchId));
 
         Player player = playerRepository.findById(playerId).orElseThrow(() -> new RuntimeException("Joueur introuvable avec l'id : " + playerId));
 
         MatchPlayer matchPlayer = new MatchPlayer(match,player,role);
-        return matchPlayerRepository.save(matchPlayer);
+        MatchPlayer saved = matchPlayerRepository.save(matchPlayer);
+        return new AddPlayerToMatchResponse(
+                saved.getMatch().getId(),
+                saved.getPlayer().getId(),
+                saved.getPlayer().getFirstName(),
+                saved.getPlayer().getLastName(),
+                saved.getPlayer().getTeam().getName(),
+                saved.getRole()
+        );
     }
 
     @Transactional

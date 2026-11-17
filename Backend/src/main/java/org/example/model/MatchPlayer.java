@@ -19,7 +19,7 @@ public class MatchPlayer {
     private Player player;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "role_in_match",length = 50)
+    @Column(name = "role_in_match",length = 50, nullable = false)
     private MatchPlayerRole role;
 
     public MatchPlayer() {}

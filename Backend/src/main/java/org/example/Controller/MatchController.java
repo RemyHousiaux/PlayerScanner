@@ -1,11 +1,15 @@
 package org.example.Controller;
 
+import jakarta.validation.Valid;
 import org.example.Enums.MatchPlayerRole;
 import org.example.Service.MatchService;
+import org.example.dto.AddPlayerRequest;
+import org.example.dto.AddPlayerToMatchResponse;
 import org.example.dto.MatchResponse;
 import org.example.model.Match;
 import org.example.model.MatchPlayer;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -29,10 +33,6 @@ public class MatchController {
         public LocalDateTime matchDate;
     }
 
-    public static class AddPlayerRequest {
-        public Long playerId;
-        public MatchPlayerRole role;
-    }
 
     //Method REST
     @PostMapping
@@ -48,8 +48,9 @@ public class MatchController {
     }
 
     @PostMapping("/{id}/players")
-    public ResponseEntity<MatchPlayer> addPlayerToMatch(@PathVariable Long id, @RequestBody AddPlayerRequest request) {
-        MatchPlayer matchPlayer = matchService.addPlayerToMatch(id, request.playerId, request.role);
+    public ResponseEntity<AddPlayerToMatchResponse> addPlayerToMatch(@PathVariable Long id, @RequestBody @Valid AddPlayerRequest request) {
+        AddPlayerToMatchResponse matchPlayer = matchService.addPlayerToMatch(id, request.playerId, request.role);
+
         return ResponseEntity.ok(matchPlayer);
     }
 
