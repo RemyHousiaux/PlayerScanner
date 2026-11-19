@@ -6,6 +6,7 @@ import org.example.Service.MatchService;
 import org.example.dto.AddPlayerRequest;
 import org.example.dto.AddPlayerToMatchResponse;
 import org.example.dto.MatchResponse;
+import org.example.dto.UpdatePlayerRoleRequest;
 import org.example.model.Match;
 import org.example.model.MatchPlayer;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 
+@CrossOrigin
 @RestController
 @RequestMapping("/api/matches")
 public class MatchController {
@@ -52,6 +54,26 @@ public class MatchController {
         AddPlayerToMatchResponse matchPlayer = matchService.addPlayerToMatch(id, request.playerId, request.role);
 
         return ResponseEntity.ok(matchPlayer);
+    }
+
+    @PatchMapping("/{matchId}/players/{playerId}")
+    public ResponseEntity<AddPlayerToMatchResponse> updatePlayerRole(
+            @PathVariable Long matchId,
+            @PathVariable Long playerId,
+            @Valid @RequestBody UpdatePlayerRoleRequest request) {
+
+        return ResponseEntity.ok(
+                matchService.updatePlayerRole(matchId, playerId, request.role)
+        );
+    }
+
+    @DeleteMapping("/{matchId}/players/{playerId}")
+    public ResponseEntity<Void> removePlayerFromMatch(
+            @PathVariable Long matchId,
+            @PathVariable Long playerId) {
+
+        matchService.removePlayerFromMatch(matchId, playerId);
+        return ResponseEntity.noContent().build();
     }
 
 }

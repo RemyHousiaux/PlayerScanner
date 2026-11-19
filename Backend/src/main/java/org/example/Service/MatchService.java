@@ -88,4 +88,30 @@ public class MatchService {
         return MatchResponse.from(match, matchPlayerRepository.findAllWithPlayerByMatchId(matchId));
     }
 
+    @Transactional
+    public AddPlayerToMatchResponse updatePlayerRole(
+            Long matchId, Long playerId, MatchPlayerRole role) {
+
+        MatchPlayer matchPlayer = matchPlayerRepository.findByMatch_IdAndPlayer_Id(matchId, playerId).orElseThrow(() -> new RuntimeException("Player is not in this match"));
+
+        matchPlayer.setRole(role);
+        MatchPlayer saved = matchPlayerRepository.save(matchPlayer);
+
+        return new AddPlayerToMatchResponse(
+                saved.getMatch().getId(),
+                saved.getPlayer().getId(),
+                saved.getPlayer().getFirstName(),
+                saved.getPlayer().getLastName(),
+                saved.getPlayer().getTeam().getName(),
+                saved.getRole()
+        );
+    }
+
+    @Transactional
+    public void removePlayerFromMatch(Long matchId, Long playerId) {
+        MatchPlayer matchPlayer = matchPlayerRepository.findByMatch_IdAndPlayer_Id(matchId, playerId).orElseThrow(() -> new RuntimeException("Player is not in this match"));
+
+        matchPlayerRepository.delete(matchPlayer);
+    }
+
 }
