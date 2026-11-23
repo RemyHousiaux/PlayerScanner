@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import MatchSheet from "./MatchSheet";
+import type { Match } from "./types";
 
 function App() {
-  const [match, setMatch] = useState(null);
   const [error, setError] = useState("");
+  const [match, setMatch] = useState<Match | null>(null);
 
   useEffect(() => {
     fetch("http://localhost:8080/api/matches/1")
@@ -13,8 +14,8 @@ function App() {
           }
           return response.json();
         })
-        .then(setMatch)
-        .catch((error) => setError(error.message));
+        .then((data: Match) => setMatch(data))
+        .catch((error: Error) => setError(error.message));
   }, []);
 
   if (error) return <p>Could not load match: {error}</p>;

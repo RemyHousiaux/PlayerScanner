@@ -1,7 +1,12 @@
 import "./MatchSheet.css";
+import type { Match, PlayerInMatch } from "./types";
 
-function MatchSheet({ match }) {
+function MatchSheet({ match } : {match: Match}) {
     const players = match.players ?? [];
+
+    function playerName(player: PlayerInMatch) :string{
+        return `${player.firstName} ${player.lastName}`;
+    } {
 
     const homePlayers = players.filter(
         (player) => player.teamId === match.homeTeam.id
@@ -26,14 +31,11 @@ function MatchSheet({ match }) {
     );
 }
 
-function TeamColumn({ name, players }) {
+function TeamColumn({ name, players}:
+                    {name: string;
+                     players: PlayerInMatch[]}) {
     const starters = players.filter((player) => player.role === "TITULAIRE");
     const substitutes = players.filter((player) => player.role === "REMPLACANT");
-
-    {
-        function playerName(player) {
-            return `${player.firstName} ${player.lastName}`;
-        }
 
         return (
             <section className="team-column">
