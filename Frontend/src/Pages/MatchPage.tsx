@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import MatchSheet from "../MatchSheet";
 import type { Match } from "../types";
 
-function App() {
+type MatchPageProps = {
+    onBack: () => void;
+};
+
+
+function MatchPage({ onBack }: MatchPageProps){
     const [error, setError] = useState("");
     const [match, setMatch] = useState<Match | null>(null);
 
@@ -21,7 +26,11 @@ function App() {
     if (error) return <p>Could not load match: {error}</p>;
     if (!match) return <p>Loading match…</p>;
 
-    return <MatchSheet match={match} />;
+    return (
+        <>
+            <button onClick={onBack}>Back to home</button>
+            <MatchSheet match={match} />
+        </>);
 }
 
-export default App;
+export default MatchPage;
