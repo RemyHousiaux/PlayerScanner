@@ -1,15 +1,29 @@
 import { useState } from "react";
 import HomePage from "./Pages/HomePage";
 import MatchPage from "./Pages/MatchPage";
+import CreateMatchPage from "./Pages/CreateMatchPage";
+
+type Page = "home" | "create" | "match";
 
 function App() {
-    const [showMatch, setShowMatch] = useState(false);
+    const [page, setPage] = useState<Page>("home");
+    const [matchId, setMatchId] = useState<number | null>(null);
 
-    return showMatch ? (
-        <MatchPage onBack={() => setShowMatch(false)} />
-    ) : (
-        <HomePage onOpenMatch={() => setShowMatch(true)} />
-    );
+    if (page === "create"){
+        return (
+            <CreateMatchPage onCancel={() => setPage("home")} onCreated={(newMatchId) =>{
+                setMatchId(newMatchId);
+                setPage("match");
+            }}>
+            </CreateMatchPage>
+        )
+    }
+
+    if (page === "match" && matchId !== null){
+        return (
+            <MatchPage onBack={() => setPage("home")}></MatchPage>
+        )
+    }
 }
 
 export default App;
