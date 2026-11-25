@@ -4,15 +4,16 @@ import type { Match } from "../types";
 
 type MatchPageProps = {
     onBack: () => void;
+    matchId: number;
 };
 
 
-function MatchPage({ onBack }: MatchPageProps){
+function MatchPage({ onBack, matchId }: MatchPageProps ){
     const [error, setError] = useState("");
     const [match, setMatch] = useState<Match | null>(null);
 
     useEffect(() => {
-        fetch("http://localhost:8080/api/matches/1")
+        fetch(`http://localhost:8080/api/matches/${matchId}`)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error(`Request failed: ${response.status}`);

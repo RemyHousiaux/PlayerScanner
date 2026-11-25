@@ -21,7 +21,13 @@ function App() {
 
     if (page === "match" && matchId !== null){
         return (
-            <MatchPage onBack={() => setPage("home")}></MatchPage>
+            <MatchPage onBack={() => setPage("home")} matchId={matchId}></MatchPage>
+        )
+    }
+
+    if (page === "home"){
+        return (
+            <HomePage onOpenMatch={() => setPage("match")} onCreateMatch={() => setPage("create")}></HomePage>
         )
     }
 }
