@@ -1,0 +1,26 @@
+package org.example.Service;
+
+import jakarta.transaction.Transactional;
+import org.example.dto.Club.ClubSummary;
+import org.example.model.Club;
+import org.example.repository.ClubRepository;
+import org.springframework.stereotype.Service;
+
+
+@Service
+public class ClubService {
+
+    private final ClubRepository clubRepository;
+
+    public ClubService(ClubRepository clubRepository){
+        this.clubRepository = clubRepository;
+    }
+
+    @Transactional
+    public ClubSummary getClubByName(String name){
+
+        Club club = clubRepository.findClubByName(name).orElseThrow(() -> new RuntimeException("Club not found" + name));
+        return new ClubSummary(club.getId(), club.getName());
+    }
+
+}

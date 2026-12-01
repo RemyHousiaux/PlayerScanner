@@ -1,6 +1,5 @@
-package org.example.dto;
+package org.example.dto.Match;
 
-import org.antlr.v4.runtime.misc.NotNull;
 import org.example.Enums.MatchStatus;
 import org.example.Enums.MatchPlayerRole;
 import org.example.model.Match;
@@ -12,16 +11,8 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public record MatchResponse(
-        Long id,
-        TeamSummary homeTeam,
-        TeamSummary awayTeam,
-        List<PlayerInMatch> players,
-        Instant createdAt,
-        LocalDateTime matchDate,
-        String qrCodeToken,
-        MatchStatus status
-) {
+public record MatchResponse(Long id, TeamSummary homeTeam, TeamSummary awayTeam, List<PlayerInMatch> players, Instant createdAt, LocalDateTime matchDate, String qrCodeToken, MatchStatus status )
+{
     public static MatchResponse from(Match match, List<MatchPlayer> matchPlayers) {
         return new MatchResponse(
                 match.getId(),

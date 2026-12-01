@@ -1,4 +1,4 @@
-package org.example.dto;
+package org.example.dto.Match;
 
 
 import jakarta.validation.constraints.NotNull;

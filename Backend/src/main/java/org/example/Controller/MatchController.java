@@ -1,16 +1,13 @@
 package org.example.Controller;
 
 import jakarta.validation.Valid;
-import org.example.Enums.MatchPlayerRole;
 import org.example.Service.MatchService;
-import org.example.dto.AddPlayerRequest;
-import org.example.dto.AddPlayerToMatchResponse;
-import org.example.dto.MatchResponse;
-import org.example.dto.UpdatePlayerRoleRequest;
+import org.example.dto.Match.AddPlayerRequest;
+import org.example.dto.Match.AddPlayerToMatchResponse;
+import org.example.dto.Match.MatchResponse;
+import org.example.dto.Match.UpdatePlayerRoleRequest;
 import org.example.model.Match;
-import org.example.model.MatchPlayer;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;

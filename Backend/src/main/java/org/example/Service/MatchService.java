@@ -4,8 +4,8 @@ import jakarta.persistence.EntityGraph;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.example.Enums.MatchPlayerRole;
-import org.example.dto.AddPlayerToMatchResponse;
-import org.example.dto.MatchResponse;
+import org.example.dto.Match.AddPlayerToMatchResponse;
+import org.example.dto.Match.MatchResponse;
 import org.example.model.Match;
 import org.example.model.MatchPlayer;
 import org.example.model.Player;
@@ -85,7 +85,7 @@ public class MatchService {
             throw new RuntimeException("Match introuvable avec l'id :" + matchId);
         }
 
-        return MatchResponse.from(match, matchPlayerRepository.findAllWithPlayerByMatchId(matchId));
+        return MatchResponse.from(match, matchPlayerRepository. findAllWithPlayerByMatchId(matchId));
     }
 
     @Transactional
