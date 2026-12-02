@@ -6,6 +6,7 @@ import jakarta.transaction.Transactional;
 import org.example.Enums.MatchPlayerRole;
 import org.example.dto.Match.AddPlayerToMatchResponse;
 import org.example.dto.Match.MatchResponse;
+import org.example.dto.Match.PlayerInMatch;
 import org.example.model.Match;
 import org.example.model.MatchPlayer;
 import org.example.model.Player;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -73,19 +75,11 @@ public class MatchService {
 
     @Transactional
     public MatchResponse getMatchById(Long matchId){
-        EntityGraph<Match> graph = entityManager.createEntityGraph(Match.class);
-        graph.addAttributeNodes("homeTeam", "awayTeam");
+        Match match = matchRepository.findMatchWithTeamsById(matchId).orElseThrow(() -> new RuntimeException("Match not found: " + matchId));
 
-        Map<String, Object> hints = new HashMap<>();
-        hints.put("javax.persistence.fetchgraph", graph);
+        List<PlayerInMatch> players = matchPlayerRepository.findMatchLineUpByMatchId(matchId).stream().map(matchPlayer -> new PlayerInMatch(matchPlayer.getPlayer().getId(),matchPlayer.getPlayer().getTeam().getId(),matchPlayer.getPlayer().getFirstName(),matchPlayer.getPlayer().getLastName(),matchPlayer.getRole())).toList();
 
-        Match match = entityManager.find(Match.class, matchId, hints);
-
-        if (match == null){
-            throw new RuntimeException("Match introuvable avec l'id :" + matchId);
-        }
-
-        return MatchResponse.from(match, matchPlayerRepository. findAllWithPlayerByMatchId(matchId));
+        return new MatchResponse(match.getId(),match.getHomeTeam().getId(),match.getHomeTeam().getName(),match.getAwayTeam().getId(),match.getAwayTeam().getName(),players,match.getMatchDate(),match.getStatus());
     }
 
     @Transactional
