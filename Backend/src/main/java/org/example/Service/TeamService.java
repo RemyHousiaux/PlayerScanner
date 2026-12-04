@@ -4,6 +4,7 @@ import org.example.dto.Team.TeamMatch;
 import org.example.dto.Team.TeamName;
 import org.example.model.Match;
 import org.example.model.Team;
+import org.example.repository.MatchRepository;
 import org.example.repository.TeamRepository;
 import org.springframework.stereotype.Service;
 
@@ -13,9 +14,11 @@ import java.util.List;
 public class TeamService {
 
     private final TeamRepository teamRepository;
+    private final MatchRepository matchRepository;
 
-    public TeamService(TeamRepository teamRepository){
+    public TeamService(TeamRepository teamRepository, MatchRepository matchRepository){
         this.teamRepository = teamRepository;
+        this.matchRepository = matchRepository;
     }
 
     public List<TeamName> getTeamList(Long clubId){
@@ -26,7 +29,7 @@ public class TeamService {
     }
 
     public List<TeamMatch> getTeamMatches(Long teamId){
-        List<Match> matches = teamRepository.findMatchesForTeam(teamId);
+        List<Match> matches = matchRepository.findMatchesForTeam(teamId);
         List<TeamMatch> teamMatches = matches.stream().map(match -> new TeamMatch(match.getId(),match.getHomeTeam().getName(),match.getAwayTeam().getName(),match.getMatchDate(),match.getStatus())).toList();
         return teamMatches;
     }

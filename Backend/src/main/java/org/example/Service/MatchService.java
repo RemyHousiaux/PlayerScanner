@@ -50,16 +50,7 @@ public class MatchService {
         match.setMatchDate(request.matchDate());
         Match saved = matchRepository.save(match);
 
-        return new CreateMatchResponse(
-                saved.getId(),
-                saved.getHomeTeam().getId(),
-                saved.getHomeTeam().getName(),
-                saved.getAwayTeam().getId(),
-                saved.getAwayTeam().getName(),
-                saved.getCreatedAt(),
-                saved.getMatchDate(),
-                saved.getStatus()
-        );
+        return new CreateMatchResponse(saved.getId(), saved.getHomeTeam().getId(), saved.getHomeTeam().getName(), saved.getAwayTeam().getId(), saved.getAwayTeam().getName(), saved.getCreatedAt(), saved.getMatchDate(), saved.getStatus());
     }
 
     @Transactional
@@ -70,14 +61,7 @@ public class MatchService {
 
         MatchPlayer matchPlayer = new MatchPlayer(match,player,role);
         MatchPlayer saved = matchPlayerRepository.save(matchPlayer);
-        return new AddPlayerToMatchResponse(
-                saved.getMatch().getId(),
-                saved.getPlayer().getId(),
-                saved.getPlayer().getFirstName(),
-                saved.getPlayer().getLastName(),
-                saved.getPlayer().getTeam().getName(),
-                saved.getRole()
-        );
+        return new AddPlayerToMatchResponse(saved.getMatch().getId(), saved.getPlayer().getId(), saved.getPlayer().getFirstName(), saved.getPlayer().getLastName(), saved.getPlayer().getTeam().getName(), saved.getRole());
     }
 
     @Transactional

@@ -5,6 +5,7 @@ import org.example.dto.Club.ClubSummary;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/api/clubs")
 public class ClubController {

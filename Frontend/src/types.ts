@@ -7,9 +7,23 @@ export type MatchStatus =
     | "FINI"
     | "ANNULE";
 
+export interface ClubSummary {
+    id: number;
+    name: string;
+}
+
+
 export interface Team {
     id: number;
     name: string;
+}
+
+export interface TeamMatch {
+    id: number;
+    homeTeamName: string;
+    awayTeamName: string;
+    matchDate: string;
+    status: MatchStatus;
 }
 
 export interface PlayerInMatch {
