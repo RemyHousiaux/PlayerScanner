@@ -2,10 +2,7 @@ package org.example.Controller;
 
 import jakarta.validation.Valid;
 import org.example.Service.MatchService;
-import org.example.dto.Match.AddPlayerRequest;
-import org.example.dto.Match.AddPlayerToMatchResponse;
-import org.example.dto.Match.MatchResponse;
-import org.example.dto.Match.UpdatePlayerRoleRequest;
+import org.example.dto.Match.*;
 import org.example.model.Match;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -54,7 +51,7 @@ public class MatchController {
     }
 
     @PatchMapping("/{matchId}/players/{playerId}")
-    public ResponseEntity<AddPlayerToMatchResponse> updatePlayerRole(
+    public ResponseEntity<UpdatePlayerRoleResponse> updatePlayerRole(
             @PathVariable Long matchId,
             @PathVariable Long playerId,
             @Valid @RequestBody UpdatePlayerRoleRequest request) {
@@ -65,12 +62,12 @@ public class MatchController {
     }
 
     @DeleteMapping("/{matchId}/players/{playerId}")
-    public ResponseEntity<Void> removePlayerFromMatch(
+    public ResponseEntity<String> removePlayerFromMatch(
             @PathVariable Long matchId,
             @PathVariable Long playerId) {
 
         matchService.removePlayerFromMatch(matchId, playerId);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok("Player removed from match");
     }
 
 }

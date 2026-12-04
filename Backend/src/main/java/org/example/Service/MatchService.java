@@ -7,6 +7,7 @@ import org.example.Enums.MatchPlayerRole;
 import org.example.dto.Match.AddPlayerToMatchResponse;
 import org.example.dto.Match.MatchResponse;
 import org.example.dto.Match.PlayerInMatch;
+import org.example.dto.Match.UpdatePlayerRoleResponse;
 import org.example.model.Match;
 import org.example.model.MatchPlayer;
 import org.example.model.Player;
@@ -83,27 +84,20 @@ public class MatchService {
     }
 
     @Transactional
-    public AddPlayerToMatchResponse updatePlayerRole(
+    public UpdatePlayerRoleResponse updatePlayerRole(
             Long matchId, Long playerId, MatchPlayerRole role) {
 
-        MatchPlayer matchPlayer = matchPlayerRepository.findByMatch_IdAndPlayer_Id(matchId, playerId).orElseThrow(() -> new RuntimeException("Player is not in this match"));
+        MatchPlayer matchPlayer = matchPlayerRepository.findMatchPlayer(matchId, playerId).orElseThrow(() -> new RuntimeException("Player is not in this match"));
 
         matchPlayer.setRole(role);
         MatchPlayer saved = matchPlayerRepository.save(matchPlayer);
 
-        return new AddPlayerToMatchResponse(
-                saved.getMatch().getId(),
-                saved.getPlayer().getId(),
-                saved.getPlayer().getFirstName(),
-                saved.getPlayer().getLastName(),
-                saved.getPlayer().getTeam().getName(),
-                saved.getRole()
-        );
+        return new UpdatePlayerRoleResponse(saved.getMatch().getId(),saved.getPlayer().getId(),saved.getRole());
     }
 
     @Transactional
     public void removePlayerFromMatch(Long matchId, Long playerId) {
-        MatchPlayer matchPlayer = matchPlayerRepository.findByMatch_IdAndPlayer_Id(matchId, playerId).orElseThrow(() -> new RuntimeException("Player is not in this match"));
+        MatchPlayer matchPlayer = matchPlayerRepository.findMatchPlayer(matchId, playerId).orElseThrow(() -> new RuntimeException("Player is not in this match"));
 
         matchPlayerRepository.delete(matchPlayer);
     }
