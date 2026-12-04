@@ -1,10 +1,10 @@
 package org.example.Service;
 
-import jakarta.persistence.EntityGraph;
-import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.example.Enums.MatchPlayerRole;
 import org.example.dto.Match.AddPlayerToMatchResponse;
+import org.example.dto.Match.CreateMatchRequest;
+import org.example.dto.Match.CreateMatchResponse;
 import org.example.dto.Match.MatchResponse;
 import org.example.dto.Match.PlayerInMatch;
 import org.example.dto.Match.UpdatePlayerRoleResponse;
@@ -18,10 +18,7 @@ import org.example.repository.PlayerRepository;
 import org.example.repository.TeamRepository;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class MatchService {
@@ -30,30 +27,39 @@ public class MatchService {
     private final MatchPlayerRepository matchPlayerRepository;
     private final TeamRepository teamRepository;
     private final PlayerRepository playerRepository;
-    private final EntityManager entityManager;
 
 
 
-    public MatchService(MatchRepository matchRepository, MatchPlayerRepository matchPlayerRepository, TeamRepository teamRepository, PlayerRepository playerRepository, EntityManager entityManager) {
+    public MatchService(MatchRepository matchRepository, MatchPlayerRepository matchPlayerRepository, TeamRepository teamRepository, PlayerRepository playerRepository) {
         this.matchRepository = matchRepository;
         this.matchPlayerRepository = matchPlayerRepository;
         this.teamRepository = teamRepository;
         this.playerRepository = playerRepository;
-        this.entityManager = entityManager;
     }
 
 
     @Transactional
-    public Match createMatch(Long homeTeamId, Long awayTeamId, LocalDateTime matchDate) {
-        Team homeTeam = teamRepository.findById(homeTeamId).orElseThrow(() -> new RuntimeException("Équipe domicile introuvable avec l'id : " + homeTeamId));
+    public CreateMatchResponse createMatch(CreateMatchRequest request) {
+        Team homeTeam = teamRepository.findById(request.homeTeamId()).orElseThrow(() -> new RuntimeException("Équipe domicile introuvable avec l'id : " + request.homeTeamId()));
 
-        Team awayTeam = teamRepository.findById(awayTeamId).orElseThrow(() -> new RuntimeException("Équipe domicile introuvable avec l'id : " + awayTeamId));
+        Team awayTeam = teamRepository.findById(request.awayTeamId()).orElseThrow(() -> new RuntimeException("Équipe extérieure introuvable avec l'id : " + request.awayTeamId()));
 
         Match match = new Match();
         match.setHomeTeam(homeTeam);
         match.setAwayTeam(awayTeam);
-        match.setMatchDate(matchDate);
-        return matchRepository.save(match);
+        match.setMatchDate(request.matchDate());
+        Match saved = matchRepository.save(match);
+
+        return new CreateMatchResponse(
+                saved.getId(),
+                saved.getHomeTeam().getId(),
+                saved.getHomeTeam().getName(),
+                saved.getAwayTeam().getId(),
+                saved.getAwayTeam().getName(),
+                saved.getCreatedAt(),
+                saved.getMatchDate(),
+                saved.getStatus()
+        );
     }
 
     @Transactional

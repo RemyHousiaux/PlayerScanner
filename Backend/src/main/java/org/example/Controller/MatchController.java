@@ -3,11 +3,9 @@ package org.example.Controller;
 import jakarta.validation.Valid;
 import org.example.Service.MatchService;
 import org.example.dto.Match.*;
-import org.example.model.Match;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.time.LocalDateTime;
 
 @CrossOrigin
 @RestController
@@ -22,20 +20,12 @@ public class MatchController {
     }
 
 
-    //DTO
-    public static class MatchCreateRequest {
-        public Long homeTeamId;
-        public Long awayTeamId;
-        public LocalDateTime matchDate;
-    }
-
-
     //Method REST
     @PostMapping
-    public ResponseEntity<Match> createMatch(@RequestBody MatchCreateRequest request) {
-        Match match = matchService.createMatch(request.homeTeamId, request.awayTeamId, request.matchDate);
-
-        return ResponseEntity.ok(match);
+    public ResponseEntity<CreateMatchResponse> createMatch(
+            @Valid @RequestBody CreateMatchRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(matchService.createMatch(request));
     }
 
     @GetMapping("/{matchId}")
