@@ -58,7 +58,7 @@ function HomePage({ canOpenMatch, onOpenMatch, onCreateMatch, onClubFound }: Hom
                     <h1 className="page-title">Les joueurs de ton club, match après match.</h1>
                     <p className="home-intro">
                         PlayerScanner réunit les équipes et les feuilles de match du football amateur.
-                        Le coach encode, les supporters donnent leur avis.
+                        Le coach encode, les supporters suivent les matches.
                     </p>
 
                     <form className="search" onSubmit={handleSearch}>
