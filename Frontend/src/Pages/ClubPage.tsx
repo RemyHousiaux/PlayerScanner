@@ -5,9 +5,10 @@ import "./Pages.css";
 type ClubPageProps = {
     club: ClubSummary;
     onBack: () => void;
+    onTeamSelected: (team: Team) => void;
 };
 
-function ClubPage({ club, onBack }: ClubPageProps) {
+function ClubPage({ club, onBack, onTeamSelected }: ClubPageProps) {
     // null = les équipes ne sont pas encore arrivées ; [] = le club n'a aucune équipe
     const [teams, setTeams] = useState<Team[] | null>(null);
     const [error, setError] = useState("");
@@ -44,7 +45,12 @@ function ClubPage({ club, onBack }: ClubPageProps) {
                 {teams !== null && teams.length > 0 && (
                     <ul className="team-list">
                         {teams.map((team) => (
-                            <li key={team.id}>{team.name}</li>
+                            <li key={team.id}>
+                                <button type={"button"} className={"button-quiet"} onClick={() => onTeamSelected(team)}>
+                                {team.name}
+                                </button>
+                            </li>
+
                         ))}
                     </ul>
                 )}

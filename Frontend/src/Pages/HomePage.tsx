@@ -37,7 +37,6 @@ function HomePage({ canOpenMatch, onOpenMatch, onCreateMatch, onClubFound }: Hom
             setLoading(false);
         }
     }
-
     return (
         <div className="page">
             <header className="page-header">

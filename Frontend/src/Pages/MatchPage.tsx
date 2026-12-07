@@ -22,7 +22,7 @@ function MatchPage({ onBack, matchId }: MatchPageProps ){
             })
             .then((data: Match) => setMatch(data))
             .catch((error: Error) => setError(error.message));
-    }, []);
+    }, [matchId]);
 
     if (error) return <p>Could not load match: {error}</p>;
     if (!match) return <p>Loading match…</p>;
