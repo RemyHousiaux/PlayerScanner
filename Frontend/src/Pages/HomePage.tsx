@@ -1,88 +1,89 @@
-import {useState, type FormEvent} from "react";
-import type { ClubSummary, Team } from "../types";
+import { useState, type FormEvent } from "react";
+import PitchScan from "../PitchScan";
+import type { ClubSummary } from "../types";
+import "./Pages.css";
 
 type HomePageProps = {
+    canOpenMatch: boolean;
     onOpenMatch: () => void;
-    onCreateMatch: ()=> void;
+    onCreateMatch: () => void;
+    onClubFound: (club: ClubSummary) => void;
 };
 
-function HomePage({ onOpenMatch, onCreateMatch }: HomePageProps) {
+function HomePage({ canOpenMatch, onOpenMatch, onCreateMatch, onClubFound }: HomePageProps) {
     const [searchText, setSearchText] = useState("");
-    const [club, setClub] = useState<ClubSummary | null>(null);
-    const [teams, setTeams] = useState<Team[]>([]);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
     async function handleSearch(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();  // Keep the browser from reloading the page
-        setError("");         // Clear any previous error
-        setClub(null);        // Clear the previous search result
-        setTeams([]);           // Clear the previous team list
-        setLoading(true);       // Show that the new search is in progress
+        event.preventDefault(); // Empêche le navigateur de recharger la page
+        const clubName = searchText.trim();
+        if (clubName === "") return;
+
+        setError("");
+        setLoading(true);
 
         try {
-            const clubResponse = await fetch((`http://localhost:8080/api/clubs/search/${encodeURIComponent(searchText)}`)); //encodeURIComponent allows to put spaces in the name of the club
-            if (!clubResponse.ok) {
-                throw new Error(`Recherche du club échouée (${clubResponse.status})`);
+            // encodeURIComponent permet d'avoir des espaces dans le nom du club
+            const response = await fetch(`http://localhost:8080/api/clubs/search/${encodeURIComponent(clubName)}`);
+            if (!response.ok) {
+                setError(`Impossible de trouver « ${clubName} ». Vérifie le nom exact du club, majuscules comprises.`);
+                return;
             }
-            const foundClub = (await clubResponse.json()) as ClubSummary;
-
-            const teamsResponse = await fetch(`http://localhost:8080/api/clubs/${foundClub.id}/teams`);
-            if (!teamsResponse.ok) {
-                throw new Error(`Les équipes n'ont pas su être chargées. (${teamsResponse.status}`);
-            }
-            const foundTeams = (await teamsResponse.json()) as Team[];
-
-            setClub(foundClub);
-            setTeams(foundTeams);
-
-        } catch (requestError) {
-            setError(requestError instanceof Error ? requestError.message : "Quelque chose n'a pas été");
+            onClubFound((await response.json()) as ClubSummary);
+        } catch {
+            setError("Le serveur ne répond pas. Réessaie dans un instant.");
         } finally {
             setLoading(false);
         }
     }
 
     return (
-        <main>
-            <h1>Player Scanner</h1>
-
-            <form onSubmit={handleSearch}><label htmlFor="club-search">Rechercher un club</label>
-                <input id={"club-search"} value={searchText} onChange={event => setSearchText(event.target.value)}
-                       required/>
-                <button type={"submit"} disabled={loading}>
-                    {loading ? "Recherche..." : "Chercher"}
-                </button>
-            </form>
-
-            {error && <p role="alert">{error}</p>}
-
-            {club && (
-                <section>
-                    <h2>{club.name}</h2>
-                    <h3>Teams</h3>
-
-                    {teams.length === 0 ? (
-                        <p>No teams found for this club.</p>
-                    ) : (
-                        <ul>
-                            {teams.map((team) => (
-                                <li key={team.id}>{team.name}</li>
-                            ))}
-                        </ul>
+        <div className="page">
+            <header className="page-header">
+                <span className="brand">PlayerScanner</span>
+                <nav className="page-nav">
+                    {canOpenMatch && (
+                        <button type="button" className="button-quiet" onClick={onOpenMatch}>
+                            Dernier match
+                        </button>
                     )}
-                </section>
-            )}
+                    <button type="button" className="button-quiet" onClick={onCreateMatch}>
+                        Créer un match
+                    </button>
+                </nav>
+            </header>
 
-            <nav>
-                <button type="button" onClick={onOpenMatch}>
-                    Open match
-                </button>
-                <button type="button" onClick={onCreateMatch}>
-                    Create a match
-                </button>
-            </nav>
-        </main>
+            <main className="home">
+                <div className="home-content">
+                    <h1 className="page-title">Les joueurs de ton club, match après match.</h1>
+                    <p className="home-intro">
+                        PlayerScanner réunit les équipes et les feuilles de match du football amateur.
+                        Le coach encode, les supporters donnent leur avis.
+                    </p>
+
+                    <form className="search" onSubmit={handleSearch}>
+                        <label htmlFor="club-search">Rechercher un club</label>
+                        <div className="search-row">
+                            <input
+                                id="club-search"
+                                placeholder="Ex. : RFC Bioul"
+                                autoComplete="off"
+                                required
+                                value={searchText}
+                                onChange={(event) => setSearchText(event.target.value)}
+                            />
+                            <button type="submit" disabled={loading}>
+                                {loading ? "Recherche…" : "Chercher"}
+                            </button>
+                        </div>
+                        {error && <p className="message-error" role="alert">{error}</p>}
+                    </form>
+                </div>
+
+                <PitchScan />
+            </main>
+        </div>
     );
 }
 

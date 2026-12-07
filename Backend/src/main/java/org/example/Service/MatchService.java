@@ -8,6 +8,7 @@ import org.example.dto.Match.CreateMatchResponse;
 import org.example.dto.Match.MatchResponse;
 import org.example.dto.Match.PlayerInMatch;
 import org.example.dto.Match.UpdatePlayerRoleResponse;
+import org.example.dto.Team.TeamName;
 import org.example.model.Match;
 import org.example.model.MatchPlayer;
 import org.example.model.Player;
@@ -70,7 +71,10 @@ public class MatchService {
 
         List<PlayerInMatch> players = matchPlayerRepository.findMatchLineUpByMatchId(matchId).stream().map(matchPlayer -> new PlayerInMatch(matchPlayer.getPlayer().getId(),matchPlayer.getPlayer().getTeam().getId(),matchPlayer.getPlayer().getFirstName(),matchPlayer.getPlayer().getLastName(),matchPlayer.getRole())).toList();
 
-        return new MatchResponse(match.getId(),match.getHomeTeam().getId(),match.getHomeTeam().getName(),match.getAwayTeam().getId(),match.getAwayTeam().getName(),players,match.getMatchDate(),match.getStatus());
+        TeamName homeTeam = new TeamName(match.getHomeTeam().getId(), match.getHomeTeam().getName());
+        TeamName awayTeam = new TeamName(match.getAwayTeam().getId(), match.getAwayTeam().getName());
+
+        return new MatchResponse(match.getId(), homeTeam, awayTeam, players, match.getMatchDate(), match.getStatus());
     }
 
     @Transactional

@@ -1,0 +1,56 @@
+import { useEffect, useState } from "react";
+import type { ClubSummary, Team } from "../types";
+import "./Pages.css";
+
+type ClubPageProps = {
+    club: ClubSummary;
+    onBack: () => void;
+};
+
+function ClubPage({ club, onBack }: ClubPageProps) {
+    // null = les équipes ne sont pas encore arrivées ; [] = le club n'a aucune équipe
+    const [teams, setTeams] = useState<Team[] | null>(null);
+    const [error, setError] = useState("");
+
+    // Se lance à l'ouverture de la page, puis à chaque changement de club.id
+    useEffect(() => {
+        fetch(`http://localhost:8080/api/clubs/${club.id}/teams`)
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`Erreur ${response.status}`);
+                }
+                return response.json();
+            })
+            .then((data: Team[]) => setTeams(data))
+            .catch(() => setError("Les équipes n'ont pas pu être chargées. Réessaie dans un instant."));
+    }, [club.id]);
+
+    return (
+        <div className="page">
+            <header className="page-header">
+                <span className="brand">PlayerScanner</span>
+                <button type="button" className="button-quiet" onClick={onBack}>
+                    Retour à l'accueil
+                </button>
+            </header>
+
+            <main className="club">
+                <h1 className="page-title">{club.name}</h1>
+                <h2 className="club-subtitle">Équipes</h2>
+
+                {error && <p className="message-error" role="alert">{error}</p>}
+                {!error && teams === null && <p>Chargement…</p>}
+                {teams?.length === 0 && <p>Ce club n'a pas encore d'équipe.</p>}
+                {teams !== null && teams.length > 0 && (
+                    <ul className="team-list">
+                        {teams.map((team) => (
+                            <li key={team.id}>{team.name}</li>
+                        ))}
+                    </ul>
+                )}
+            </main>
+        </div>
+    );
+}
+
+export default ClubPage;
