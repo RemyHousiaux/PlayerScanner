@@ -27,7 +27,8 @@ function App() {
 
     if (page === "match" && matchId !== null){
         return (
-            <MatchPage onBack={() => setPage(team !== null ? "team" : "home")} matchId={matchId}></MatchPage>
+            // canEdit : à remplacer par « l'utilisateur est le coach » quand la connexion existera
+            <MatchPage onBack={() => setPage(team !== null ? "team" : "home")} matchId={matchId} canEdit={true}></MatchPage>
         )
     }
 

@@ -22,6 +22,10 @@ public class MatchPlayer {
     @Column(name = "role_in_match",length = 50, nullable = false)
     private MatchPlayerRole role;
 
+    // Rond occupé sur le terrain (1 à 11), null si le joueur n'est pas placé
+    @Column(name = "lineup_slot")
+    private Integer slot;
+
     public MatchPlayer() {}
 
     public MatchPlayer(Match match, Player player, MatchPlayerRole role) {
@@ -49,6 +53,13 @@ public class MatchPlayer {
     }
     public void setPlayer(Player player) {
         this.player = player;
+    }
+
+    public Integer getSlot() {
+        return slot;
+    }
+    public void setSlot(Integer slot) {
+        this.slot = slot;
     }
 
     public MatchPlayerRole getRole() {

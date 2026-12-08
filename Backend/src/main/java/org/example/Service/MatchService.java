@@ -69,7 +69,7 @@ public class MatchService {
     public MatchResponse getMatchById(Long matchId){
         Match match = matchRepository.findMatchWithTeamsById(matchId).orElseThrow(() -> new RuntimeException("Match not found: " + matchId));
 
-        List<PlayerInMatch> players = matchPlayerRepository.findMatchLineUpByMatchId(matchId).stream().map(matchPlayer -> new PlayerInMatch(matchPlayer.getPlayer().getId(),matchPlayer.getPlayer().getTeam().getId(),matchPlayer.getPlayer().getFirstName(),matchPlayer.getPlayer().getLastName(),matchPlayer.getRole())).toList();
+        List<PlayerInMatch> players = matchPlayerRepository.findMatchLineUpByMatchId(matchId).stream().map(matchPlayer -> new PlayerInMatch(matchPlayer.getPlayer().getId(),matchPlayer.getPlayer().getTeam().getId(),matchPlayer.getPlayer().getFirstName(),matchPlayer.getPlayer().getLastName(),matchPlayer.getRole(),matchPlayer.getSlot())).toList();
 
         TeamName homeTeam = new TeamName(match.getHomeTeam().getId(), match.getHomeTeam().getName());
         TeamName awayTeam = new TeamName(match.getAwayTeam().getId(), match.getAwayTeam().getName());
@@ -84,6 +84,9 @@ public class MatchService {
         MatchPlayer matchPlayer = matchPlayerRepository.findMatchPlayer(matchId, playerId).orElseThrow(() -> new RuntimeException("Player is not in this match"));
 
         matchPlayer.setRole(role);
+        if (role == MatchPlayerRole.REMPLACANT) {
+            matchPlayer.setSlot(null); // un remplaçant n'occupe pas de rond sur le terrain
+        }
         MatchPlayer saved = matchPlayerRepository.save(matchPlayer);
 
         return new UpdatePlayerRoleResponse(saved.getMatch().getId(),saved.getPlayer().getId(),saved.getRole());
@@ -94,6 +97,62 @@ public class MatchService {
         MatchPlayer matchPlayer = matchPlayerRepository.findMatchPlayer(matchId, playerId).orElseThrow(() -> new RuntimeException("Player is not in this match"));
 
         matchPlayerRepository.delete(matchPlayer);
+    }
+
+    // Place un joueur dans un rond du terrain. S'il y avait déjà quelqu'un, il est remplacé.
+    @Transactional
+    public MatchResponse placePlayer(Long matchId, Long teamId, int slot, Long playerId) {
+        Match match = matchRepository.findById(matchId).orElseThrow(() -> new RuntimeException("Match introuvable avec l'id : " + matchId));
+        Player player = playerRepository.findById(playerId).orElseThrow(() -> new RuntimeException("Joueur introuvable avec l'id : " + playerId));
+
+        if (slot < 1 || slot > 11) {
+            throw new RuntimeException("Le poste doit être compris entre 1 et 11");
+        }
+        boolean isHomeTeam = teamId.equals(match.getHomeTeam().getId());
+        boolean isAwayTeam = teamId.equals(match.getAwayTeam().getId());
+        if (!isHomeTeam && !isAwayTeam) {
+            throw new RuntimeException("Cette équipe ne joue pas ce match");
+        }
+        if (!teamId.equals(player.getTeam().getId())) {
+            throw new RuntimeException("Ce joueur ne fait pas partie de cette équipe");
+        }
+
+        MatchPlayer placed = null;
+        for (MatchPlayer matchPlayer : matchPlayerRepository.findMatchLineUpByMatchId(matchId)) {
+            boolean isSamePlayer = matchPlayer.getPlayer().getId().equals(playerId);
+
+            if (isSamePlayer && placed == null) {
+                placed = matchPlayer; // déjà dans le match : on le déplace au lieu de l'ajouter deux fois
+            } else if (isSamePlayer || isInSlot(matchPlayer, teamId, slot)) {
+                matchPlayerRepository.delete(matchPlayer);
+            }
+        }
+
+        if (placed == null) {
+            placed = new MatchPlayer(match, player, MatchPlayerRole.TITULAIRE);
+        }
+        placed.setRole(MatchPlayerRole.TITULAIRE);
+        placed.setSlot(slot);
+        matchPlayerRepository.save(placed);
+
+        return getMatchById(matchId);
+    }
+
+    // Vide un rond du terrain
+    @Transactional
+    public MatchResponse clearSlot(Long matchId, Long teamId, int slot) {
+        for (MatchPlayer matchPlayer : matchPlayerRepository.findMatchLineUpByMatchId(matchId)) {
+            if (isInSlot(matchPlayer, teamId, slot)) {
+                matchPlayerRepository.delete(matchPlayer);
+            }
+        }
+        return getMatchById(matchId);
+    }
+
+    private boolean isInSlot(MatchPlayer matchPlayer, Long teamId, int slot) {
+        return matchPlayer.getSlot() != null
+                && matchPlayer.getSlot() == slot
+                && matchPlayer.getPlayer().getTeam().getId().equals(teamId);
     }
 
 }

@@ -32,6 +32,14 @@ export interface PlayerInMatch {
     firstName: string;
     lastName: string;
     role: MatchPlayerRole;
+    slot: number | null; // rond occupé sur le terrain (1 à 11), null si pas placé
+}
+
+export interface TeamPlayer {
+    id: number;
+    firstName: string;
+    lastName: string;
+    position: string | null;
 }
 
 export interface Match {

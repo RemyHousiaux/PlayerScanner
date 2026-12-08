@@ -4,9 +4,11 @@ import jakarta.transaction.Transactional;
 import org.example.dto.Team.TeamDetails;
 import org.example.dto.Team.TeamMatch;
 import org.example.dto.Team.TeamName;
+import org.example.dto.Team.TeamPlayer;
 import org.example.model.Match;
 import org.example.model.Team;
 import org.example.repository.MatchRepository;
+import org.example.repository.PlayerRepository;
 import org.example.repository.TeamRepository;
 import org.springframework.stereotype.Service;
 
@@ -17,10 +19,12 @@ public class TeamService {
 
     private final TeamRepository teamRepository;
     private final MatchRepository matchRepository;
+    private final PlayerRepository playerRepository;
 
-    public TeamService(TeamRepository teamRepository, MatchRepository matchRepository){
+    public TeamService(TeamRepository teamRepository, MatchRepository matchRepository, PlayerRepository playerRepository){
         this.teamRepository = teamRepository;
         this.matchRepository = matchRepository;
+        this.playerRepository = playerRepository;
     }
 
     @Transactional
@@ -44,6 +48,9 @@ public class TeamService {
         return new TeamDetails(team.getId(),team.getName(),team.getClub().getId());
     }
 
-
+    @Transactional
+    public List<TeamPlayer> getTeamPlayers(Long teamId){
+        return playerRepository.findPlayersByTeamId(teamId).stream().map(player -> new TeamPlayer(player.getId(),player.getFirstName(), player.getLastName(), player.getPreferredPosition() == null ? null : player.getPreferredPosition().getLabel())).toList();
+    }
 
 }

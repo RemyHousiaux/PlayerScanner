@@ -58,4 +58,21 @@ public class MatchController {
         return ResponseEntity.ok("Player removed from match");
     }
 
+    @PutMapping("/{matchId}/teams/{teamId}/lineup/{slot}")
+    public ResponseEntity<MatchResponse> placePlayer(
+            @PathVariable Long matchId,
+            @PathVariable Long teamId,
+            @PathVariable int slot,
+            @Valid @RequestBody PlacePlayerRequest request) {
+        return ResponseEntity.ok(matchService.placePlayer(matchId, teamId, slot, request.playerId()));
+    }
+
+    @DeleteMapping("/{matchId}/teams/{teamId}/lineup/{slot}")
+    public ResponseEntity<MatchResponse> clearSlot(
+            @PathVariable Long matchId,
+            @PathVariable Long teamId,
+            @PathVariable int slot) {
+        return ResponseEntity.ok(matchService.clearSlot(matchId, teamId, slot));
+    }
+
 }
