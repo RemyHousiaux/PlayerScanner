@@ -48,8 +48,6 @@ function App() {
     if (page === "home"){
         return (
             <HomePage
-                canOpenMatch={matchId !== null}
-                onOpenMatch={() => setPage("match")}
                 onCreateMatch={() => setPage("create")}
                 onClubFound={(foundClub) => {
                     setClub(foundClub);
