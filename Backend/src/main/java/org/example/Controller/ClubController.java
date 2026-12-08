@@ -20,4 +20,9 @@ public class ClubController {
     public ResponseEntity<ClubSummary> getClubName(@PathVariable String clubName){
         return ResponseEntity.ok(clubService.getClubByName(clubName));
     }
+
+    @GetMapping("/{clubId}")
+    public ResponseEntity<ClubSummary> getClubById(@PathVariable Long clubId){
+        return ResponseEntity.ok(clubService.getClubById(clubId));
+    }
 }

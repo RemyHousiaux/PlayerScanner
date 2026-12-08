@@ -23,4 +23,10 @@ public class ClubService {
         return new ClubSummary(club.getId(), club.getName());
     }
 
+    @Transactional
+    public ClubSummary getClubById(Long id){
+        Club club = clubRepository.findById(id).orElseThrow(() -> new RuntimeException("Club not found" + id));
+        return new ClubSummary(club.getId(),club.getName());
+    }
+
 }

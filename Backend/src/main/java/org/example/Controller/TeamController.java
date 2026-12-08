@@ -1,6 +1,7 @@
 package org.example.Controller;
 
 import org.example.Service.TeamService;
+import org.example.dto.Team.TeamDetails;
 import org.example.dto.Team.TeamMatch;
 import org.example.dto.Team.TeamName;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +32,12 @@ public class TeamController {
     public ResponseEntity<List<TeamMatch>> getListOfMatches( @PathVariable Long teamId){
         return ResponseEntity.ok(teamService.getTeamMatches(teamId));
     }
+
+    @GetMapping("/team/{teamId}")
+    public ResponseEntity<TeamDetails> getTeam(@PathVariable Long teamId){
+        return ResponseEntity.ok(teamService.getTeamById(teamId));
+    }
+
 
 
 

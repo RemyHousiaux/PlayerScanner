@@ -13,7 +13,4 @@ public interface TeamRepository extends JpaRepository<Team, Long> {
 
     @Query("select teams from Team teams where teams.club.id = :clubId")
     List<Team> findTeamsByClubId(@Param("clubId") Long clubId);
-
-
-
 }
