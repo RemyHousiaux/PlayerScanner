@@ -50,9 +50,9 @@ function MatchPage({ matchId, canEdit, onBack }: MatchPageProps) {
     }
 
     const team = side === "home" ? match.homeTeam : match.awayTeam;
-    const teamPlayers = match.players.filter((player) => player.teamId === team.id);
-    const placedPlayers = teamPlayers.filter((player) => player.slot !== null);
-    const otherPlayers = teamPlayers.filter((player) => player.slot === null);
+    const playersInMatch = match.players.filter((player) => player.teamId === team.id);
+    const placedPlayers = playersInMatch.filter((player) => player.slot !== null);
+    const otherPlayers = playersInMatch.filter((player) => player.slot === null);
 
     // playerId = le joueur à mettre dans le rond, ou null pour vider le rond
     async function updateSlot(playerId: number | null) {
