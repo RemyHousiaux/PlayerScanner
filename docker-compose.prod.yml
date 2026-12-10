@@ -1,0 +1,44 @@
+# Nom du projet : sépare la prod de la base de dev (docker-compose.yml)
+name: playerscanner-prod
+
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: playerscanner_db
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    # Pas de "ports" : la base n'est joignable que par les autres conteneurs
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d playerscanner_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./Backend
+    restart: unless-stopped
+    environment:
+      # "db" = le nom du service au-dessus (Docker fait le lien tout seul)
+      DB_URL: jdbc:postgresql://db:5432/playerscanner_db
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SHOW_SQL: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    # Pas de "ports" non plus : seul nginx lui parle
+
+  frontend:
+    build: ./Frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"   # la seule porte ouverte vers l'extérieur
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
