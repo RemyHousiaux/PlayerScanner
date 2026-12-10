@@ -20,8 +20,7 @@ public class MatchController {
     }
 
     @PostMapping
-    public ResponseEntity<CreateMatchResponse> createMatch(
-            @Valid @RequestBody CreateMatchRequest request) {
+    public ResponseEntity<CreateMatchResponse> createMatch(@Valid @RequestBody CreateMatchRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(matchService.createMatch(request));
     }

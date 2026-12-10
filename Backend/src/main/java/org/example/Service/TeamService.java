@@ -1,17 +1,16 @@
 package org.example.Service;
 
 import jakarta.transaction.Transactional;
-import org.example.dto.Team.TeamDetails;
-import org.example.dto.Team.TeamMatch;
-import org.example.dto.Team.TeamName;
-import org.example.dto.Team.TeamPlayer;
+import org.example.dto.Team.*;
 import org.example.model.Match;
+import org.example.model.Player;
 import org.example.model.Team;
 import org.example.repository.MatchRepository;
 import org.example.repository.PlayerRepository;
 import org.example.repository.TeamRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -51,6 +50,22 @@ public class TeamService {
     @Transactional
     public List<TeamPlayer> getTeamPlayers(Long teamId){
         return playerRepository.findPlayersByTeamId(teamId).stream().map(player -> new TeamPlayer(player.getId(),player.getFirstName(), player.getLastName(), player.getPreferredPosition() == null ? null : player.getPreferredPosition().getLabel())).toList();
+    }
+
+    @Transactional
+    public TeamPlayer addTeamPlayer(Long teamId, CreatePlayerRequest request){
+        Team team = teamRepository.findById(teamId).orElseThrow(() -> new RuntimeException("Team not found: " + teamId));
+
+        Player player = new Player();
+        player.setTeam(team);
+        player.setFirstName(request.firstName());
+        player.setLastName(request.lastName());
+        player.setPreferredPosition(request.position());
+        player.setCreatedAt(Instant.now());
+
+        Player saved = playerRepository.save(player);
+
+        return new TeamPlayer(saved.getId(), saved.getFirstName(), saved.getLastName(), saved.getPreferredPosition() == null ? null : saved.getPreferredPosition().getLabel());
     }
 
 }

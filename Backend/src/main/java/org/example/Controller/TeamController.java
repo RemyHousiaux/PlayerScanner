@@ -1,10 +1,9 @@
 package org.example.Controller;
 
+import jakarta.validation.Valid;
 import org.example.Service.TeamService;
-import org.example.dto.Team.TeamDetails;
-import org.example.dto.Team.TeamMatch;
-import org.example.dto.Team.TeamName;
-import org.example.dto.Team.TeamPlayer;
+import org.example.dto.Team.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +25,6 @@ public class TeamController {
     @GetMapping("/{clubId}/teams")
     public ResponseEntity<List<TeamName>> getListOfTeams(@PathVariable Long clubId){
         return ResponseEntity.ok(teamService.getTeamList(clubId));
-
     }
 
     @GetMapping("/team/{teamId}/matches")
@@ -44,6 +42,12 @@ public class TeamController {
         return ResponseEntity.ok(teamService.getTeamPlayers(teamId));
     }
 
+    @PostMapping("/team/{teamId}/players")
+    public ResponseEntity<TeamPlayer> addPlayer(@PathVariable Long teamId,  @Valid @RequestBody CreatePlayerRequest request){
+        return ResponseEntity.status(HttpStatus.CREATED).body(teamService.addTeamPlayer(teamId, request));
+        //.status et pas .ok pour le code http qui est mis a 201 ce qui correspond a un create.
+        //.ok est pour un code 200 en mode ça a marché.
+    }
 
 
 
