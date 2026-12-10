@@ -23,7 +23,7 @@ function HomePage({ onCreateMatch, onClubFound }: HomePageProps) {
 
         try {
             // encodeURIComponent permet d'avoir des espaces dans le nom du club
-            const response = await fetch(`http://localhost:8080/api/clubs/search/${encodeURIComponent(clubName)}`);
+            const response = await fetch(`/api/clubs/search/${encodeURIComponent(clubName)}`);
             if (!response.ok) {
                 setError(`Impossible de trouver « ${clubName} ». Vérifie le nom exact du club, majuscules comprises.`);
                 return;

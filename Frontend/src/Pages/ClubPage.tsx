@@ -15,7 +15,7 @@ function ClubPage({ club, onBack, onTeamSelected }: ClubPageProps) {
 
     // Se lance à l'ouverture de la page, puis à chaque changement de club.id
     useEffect(() => {
-        fetch(`http://localhost:8080/api/clubs/${club.id}/teams`)
+        fetch(`/api/clubs/${club.id}/teams`)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error(`Erreur ${response.status}`);

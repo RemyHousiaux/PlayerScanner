@@ -22,7 +22,7 @@ function PlayerPicker({ teamId, placedPlayers, currentPlayer, onPick, onRemove, 
     }, []);
 
     useEffect(() => {
-        fetch(`http://localhost:8080/api/clubs/team/${teamId}/players`)
+        fetch(`/api/clubs/team/${teamId}/players`)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error(`Erreur ${response.status}`);

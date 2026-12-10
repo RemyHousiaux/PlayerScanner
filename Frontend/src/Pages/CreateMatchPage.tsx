@@ -18,7 +18,7 @@ function CreateMatchPage({ onCancel, onCreated }: CreateMatchPageProps) {
         setSaving(true);
 
         try {
-            const response = await fetch("http://localhost:8080/api/matches", {
+            const response = await fetch("/api/matches", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({

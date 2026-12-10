@@ -26,7 +26,7 @@ function MatchPage({ matchId, canEdit, onBack }: MatchPageProps) {
     const [selectedSlot, setSelectedSlot] = useState<number | null>(null); // le rond cliqué
 
     useEffect(() => {
-        fetch(`http://localhost:8080/api/matches/${matchId}`)
+        fetch(`/api/matches/${matchId}`)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error(`Erreur ${response.status}`);
@@ -56,7 +56,7 @@ function MatchPage({ matchId, canEdit, onBack }: MatchPageProps) {
 
     // playerId = le joueur à mettre dans le rond, ou null pour vider le rond
     async function updateSlot(playerId: number | null) {
-        const url = `http://localhost:8080/api/matches/${matchId}/teams/${team.id}/lineup/${selectedSlot}`;
+        const url = `/api/matches/${matchId}/teams/${team.id}/lineup/${selectedSlot}`;
         setSelectedSlot(null); // ferme la fenêtre
         setError("");
 

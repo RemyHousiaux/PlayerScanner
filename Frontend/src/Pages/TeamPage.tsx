@@ -36,7 +36,7 @@ function TeamPage({ team, onBack, onMatchSelected }: TeamPageProps) {
 
     // Va chercher les matchs de l'équipe
     useEffect(() => {
-        fetch(`http://localhost:8080/api/clubs/team/${team.id}/matches`)
+        fetch(`/api/clubs/team/${team.id}/matches`)
             .then((response) => {
                 if (!response.ok){
                     throw new Error(`Erreur ${response.status}`);
@@ -50,7 +50,7 @@ function TeamPage({ team, onBack, onMatchSelected }: TeamPageProps) {
     // Va chercher les joueurs de l'équipe
 
     useEffect(() => {
-        fetch(`http://localhost:8080/api/clubs/team/${team.id}/players`)
+        fetch(`/api/clubs/team/${team.id}/players`)
             .then((response) => {
                 if (!response.ok){
                     throw new Error(`Erreur ${response.status}`);
@@ -72,7 +72,7 @@ function TeamPage({ team, onBack, onMatchSelected }: TeamPageProps) {
         };
 
         try{
-            const response = await fetch(`http://localhost:8080/api/clubs/team/${team.id}/players`, {
+            const response = await fetch(`/api/clubs/team/${team.id}/players`, {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(newPlayer),
