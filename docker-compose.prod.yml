@@ -40,5 +40,15 @@ services:
     depends_on:
       - backend
 
+  # Tunnel Cloudflare pour les démos : rend l'appli accessible depuis Internet
+  # via une adresse https://xxx.trycloudflare.com (aléatoire, change à chaque lancement).
+  # Ne démarre que si on ajoute "--profile tunnel" à la commande.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://frontend:80
+    profiles: ["tunnel"]
+    depends_on:
+      - frontend
+
 volumes:
   db_data:
