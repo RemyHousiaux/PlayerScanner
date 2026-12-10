@@ -249,6 +249,83 @@
   color: var(--text);
 }
 
+/* --- Page équipe : matchs et effectif côte à côte --- */
+
+.team {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 clamp(32px, 6vw, 80px);
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(24px, 6vw, 72px) 0;
+}
+
+.team-title {
+  grid-column: 1 / -1; /* le titre prend toute la largeur, au-dessus des deux colonnes */
+}
+
+.team-list .player-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.player-position {
+  color: var(--muted);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.player-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 32px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.player-form h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 18px;
+}
+
+.player-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.player-form input,
+.player-form select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #738083;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.page .player-form button {
+  justify-self: start;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.page .player-form button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 /* --- Téléphone et petite tablette --- */
 
 @media (max-width: 760px) {
@@ -261,6 +338,10 @@
   .pitch-scan {
     max-width: 340px;
     margin: 0 auto;
+  }
+
+  .team {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

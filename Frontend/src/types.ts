@@ -42,6 +42,13 @@ export interface TeamPlayer {
     position: string | null;
 }
 
+// Doit avoir les mêmes noms de champs que le record Java CreatePlayerRequest
+export interface CreatePlayerRequest {
+    firstName: string;
+    lastName: string;
+    position: string | null; // nom de l'enum PositionOnField, ex. "MILIEU"
+}
+
 export interface Match {
     id: number;
     homeTeam: Team;
