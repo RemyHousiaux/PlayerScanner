@@ -15,9 +15,9 @@ function App() {
     const [team, setTeam] = useState<Team | null>(null);
 
 
-    if (page === "create"){
+    if (page === "create" && team !== null){
         return (
-            <CreateMatchPage onCancel={() => setPage("home")} onCreated={(newMatchId) =>{
+            <CreateMatchPage team={team} onCancel={() => setPage("team")} onCreated={(newMatchId) =>{
                 setMatchId(newMatchId);
                 setPage("match");
             }}>
@@ -41,7 +41,8 @@ function App() {
 
     if (page === "team" && team !== null){
         return (
-        <TeamPage team={team} onBack={() => setPage("club")} onMatchSelected={(clickedMatchId) => {setMatchId(clickedMatchId); setPage("match")}}></TeamPage>
+        <TeamPage team={team} onBack={() => setPage("club")} onMatchSelected={(clickedMatchId) => {setMatchId(clickedMatchId); setPage("match")}} onCreateMatch={() => setPage("create")}>
+        </TeamPage>
         )
     }
 
@@ -49,7 +50,6 @@ function App() {
     if (page === "home"){
         return (
             <HomePage
-                onCreateMatch={() => setPage("create")}
                 onClubFound={(foundClub) => {
                     setClub(foundClub);
                     setPage("club");

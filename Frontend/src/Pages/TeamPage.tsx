@@ -21,9 +21,10 @@ type TeamPageProps = {
     team: Team;
     onBack: () => void;
     onMatchSelected: (matchId: number) => void;
+    onCreateMatch: () => void;
 };
 
-function TeamPage({ team, onBack, onMatchSelected }: TeamPageProps) {
+function TeamPage({ team, onBack, onMatchSelected, onCreateMatch }: TeamPageProps) {
     const [matches, setMatches] = useState<TeamMatch[] | null>(null);
     const [error, setError] = useState("");
     const [players, setPlayers] = useState<TeamPlayer[] | null>(null);
@@ -108,6 +109,12 @@ function TeamPage({ team, onBack, onMatchSelected }: TeamPageProps) {
 
                 <section>
                     <h2 className="club-subtitle">Matchs</h2>
+
+                    <div className="team-actions">
+                        <button type="button" className="button-quiet" onClick={onCreateMatch}>
+                            Créer un match
+                        </button>
+                    </div>
                     {error && <p className="message-error" role="alert">{error}</p>}
                     {!error && matches === null && <p>Chargement…</p>}
                     {matches?.length === 0 && <p>Cette équipe n'a pas encore de match.</p>}

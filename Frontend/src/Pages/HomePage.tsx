@@ -4,11 +4,10 @@ import type { ClubSummary } from "../types";
 import "./Pages.css";
 
 type HomePageProps = {
-    onCreateMatch: () => void;
     onClubFound: (club: ClubSummary) => void;
 };
 
-function HomePage({ onCreateMatch, onClubFound }: HomePageProps) {
+function HomePage({onClubFound }: HomePageProps) {
     const [searchText, setSearchText] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
@@ -39,11 +38,6 @@ function HomePage({ onCreateMatch, onClubFound }: HomePageProps) {
         <div className="page">
             <header className="page-header">
                 <span className="brand">PlayerScanner</span>
-                <nav className="page-nav">
-                    <button type="button" className="button-quiet" onClick={onCreateMatch}>
-                        Créer un match
-                    </button>
-                </nav>
             </header>
 
             <main className="home">
