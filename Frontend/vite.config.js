@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     // En développement, Vite transmet les appels /api/... au backend Spring.
-    // En production, c'est nginx qui jouera ce rôle.
+    // Ne concerne que "npm run dev" : ce proxy n'existe pas en production.
     proxy: {
       '/api': 'http://localhost:8080',
     },
