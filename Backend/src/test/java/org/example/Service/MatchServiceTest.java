@@ -2,6 +2,7 @@ package org.example.Service;
 
 import org.example.Exception.BadRequestException;
 import org.example.model.Match;
+import org.example.model.MatchPlayer;
 import org.example.model.Player;
 import org.example.model.Team;
 import org.example.repository.MatchPlayerRepository;
@@ -11,6 +12,7 @@ import org.example.repository.TeamRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -36,6 +38,7 @@ class MatchServiceTest {
 
     @BeforeEach
     void setUp() {
+
         Team homeTeam = new Team();
         homeTeam.setId(1L);
         Team awayTeam = new Team();
@@ -79,4 +82,23 @@ class MatchServiceTest {
         assertEquals("Ce joueur ne fait pas partie de cette équipe", e.getMessage());
         verify(matchPlayerRepository, never()).save(any());
     }
+
+    @Test
+    void placePlayer_freeSlot_savesPlayerInSlot() {
+        // 1. Préparer : le match que placePlayer relit à la fin
+        Match match = matchRepository.findById(1L).get();
+        when(matchRepository.findMatchWithTeamsById(1L)).thenReturn(Optional.of(match));
+
+        // 2. Agir : joueur 1, équipe 1, poste 5
+        matchService.placePlayer(1L, 1L, 5, 1L);
+
+        // 3. Vérifier : on récupère ce qui a été donné à save()
+        ArgumentCaptor<MatchPlayer> captor = ArgumentCaptor.forClass(MatchPlayer.class);
+        verify(matchPlayerRepository).save(captor.capture());
+        MatchPlayer saved = captor.getValue();
+
+        assertEquals(1L, saved.getPlayer().getId());
+        assertEquals(5, saved.getSlot());
+    }
+
 }
