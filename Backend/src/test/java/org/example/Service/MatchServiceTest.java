@@ -1,0 +1,82 @@
+package org.example.Service;
+
+import org.example.Exception.BadRequestException;
+import org.example.model.Match;
+import org.example.model.Player;
+import org.example.model.Team;
+import org.example.repository.MatchPlayerRepository;
+import org.example.repository.MatchRepository;
+import org.example.repository.PlayerRepository;
+import org.example.repository.TeamRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class MatchServiceTest {
+
+    @Mock private MatchRepository matchRepository;
+    @Mock private MatchPlayerRepository matchPlayerRepository;
+    @Mock private TeamRepository teamRepository;
+    @Mock private PlayerRepository playerRepository;
+
+    @InjectMocks private MatchService matchService;
+
+    @BeforeEach
+    void setUp() {
+        Team homeTeam = new Team();
+        homeTeam.setId(1L);
+        Team awayTeam = new Team();
+        awayTeam.setId(2L);
+
+        Match match = new Match();
+        match.setId(1L);
+        match.setHomeTeam(homeTeam);
+        match.setAwayTeam(awayTeam);
+
+        Player player = new Player();
+        player.setId(1L);
+        player.setTeam(homeTeam);
+
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+        when(playerRepository.findById(1L)).thenReturn(Optional.of(player));
+    }
+
+    @Test
+    void placePlayer_slotAbove11_throwsBadRequest() {
+        BadRequestException e = assertThrows(BadRequestException.class,
+                () -> matchService.placePlayer(1L, 1L, 99, 1L));
+
+        assertEquals("Le poste doit être compris entre 1 et 11", e.getMessage());
+        verify(matchPlayerRepository, never()).save(any());
+    }
+
+    @Test
+    void placePlayer_teamNotInMatch_throwsBadRequest(){
+        BadRequestException e = assertThrows(BadRequestException.class, () -> matchService.placePlayer(1L,100L,1,1L));
+
+        assertEquals("Cette équipe ne joue pas ce match", e.getMessage());
+        verify(matchPlayerRepository, never()).save(any());
+    }
+
+    @Test
+    void placePlayer_playerFromAnotherTeam_throwsBadRequest(){
+        BadRequestException e = assertThrows(BadRequestException.class,
+                () -> matchService.placePlayer(1L, 2L, 1, 1L));
+
+        assertEquals("Ce joueur ne fait pas partie de cette équipe", e.getMessage());
+        verify(matchPlayerRepository, never()).save(any());
+    }
+}
