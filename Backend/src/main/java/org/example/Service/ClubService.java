@@ -1,6 +1,7 @@
 package org.example.Service;
 
 import jakarta.transaction.Transactional;
+import org.example.Exception.NotFoundException;
 import org.example.dto.Club.ClubSummary;
 import org.example.model.Club;
 import org.example.repository.ClubRepository;
@@ -19,13 +20,13 @@ public class ClubService {
     @Transactional
     public ClubSummary getClubByName(String name){
 
-        Club club = clubRepository.findClubByName(name).orElseThrow(() -> new RuntimeException("Club not found" + name));
+        Club club = clubRepository.findClubByName(name).orElseThrow(() -> new NotFoundException("Club not found : " + name));
         return new ClubSummary(club.getId(), club.getName());
     }
 
     @Transactional
     public ClubSummary getClubById(Long id){
-        Club club = clubRepository.findById(id).orElseThrow(() -> new RuntimeException("Club not found" + id));
+        Club club = clubRepository.findById(id).orElseThrow(() -> new NotFoundException("Club not found : " + id));
         return new ClubSummary(club.getId(),club.getName());
     }
 
