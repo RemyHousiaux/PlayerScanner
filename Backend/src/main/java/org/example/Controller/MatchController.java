@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
 @RestController
 @RequestMapping("/api/matches")
 public class MatchController {
@@ -61,16 +63,18 @@ public class MatchController {
             @PathVariable Long matchId,
             @PathVariable Long teamId,
             @PathVariable int slot,
-            @Valid @RequestBody PlacePlayerRequest request) {
-        return ResponseEntity.ok(matchService.placePlayer(matchId, teamId, slot, request.playerId()));
+            @Valid @RequestBody PlacePlayerRequest request,
+            Principal principal) {
+        return ResponseEntity.ok(matchService.placePlayer(matchId, teamId, slot, request.playerId(), principal.getName() ));
     }
 
     @DeleteMapping("/{matchId}/teams/{teamId}/lineup/{slot}")
     public ResponseEntity<MatchResponse> clearSlot(
             @PathVariable Long matchId,
             @PathVariable Long teamId,
-            @PathVariable int slot) {
-        return ResponseEntity.ok(matchService.clearSlot(matchId, teamId, slot));
+            @PathVariable int slot,
+            Principal principal) {
+        return ResponseEntity.ok(matchService.clearSlot(matchId, teamId, slot, principal.getName()));
     }
 
 }

@@ -3,6 +3,7 @@ package org.example.Service;
 import jakarta.transaction.Transactional;
 import org.example.Enums.MatchPlayerRole;
 import org.example.Exception.BadRequestException;
+import org.example.Exception.ForbiddenException;
 import org.example.Exception.NotFoundException;
 import org.example.dto.Match.AddPlayerToMatchResponse;
 import org.example.dto.Match.CreateMatchRequest;
@@ -103,7 +104,7 @@ public class MatchService {
 
     // Place un joueur dans un rond du terrain. S'il y avait déjà quelqu'un, il est remplacé.
     @Transactional
-    public MatchResponse placePlayer(Long matchId, Long teamId, int slot, Long playerId) {
+    public MatchResponse placePlayer(Long matchId, Long teamId, int slot, Long playerId, String username) {
         Match match = matchRepository.findById(matchId).orElseThrow(() -> new NotFoundException("Match introuvable avec l'id : " + matchId));
         Player player = playerRepository.findById(playerId).orElseThrow(() -> new NotFoundException("Joueur introuvable avec l'id : " + playerId));
 
@@ -115,6 +116,12 @@ public class MatchService {
         if (!isHomeTeam && !isAwayTeam) {
             throw new BadRequestException("Cette équipe ne joue pas ce match");
         }
+
+        Team team = isHomeTeam ? match.getHomeTeam() : match.getAwayTeam();
+        if (!team.isCoachedBy(username)) {
+            throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
+        }
+
         if (!teamId.equals(player.getTeam().getId())) {
             throw new BadRequestException("Ce joueur ne fait pas partie de cette équipe");
         }
@@ -142,7 +149,12 @@ public class MatchService {
 
     // Vide un rond du terrain
     @Transactional
-    public MatchResponse clearSlot(Long matchId, Long teamId, int slot) {
+    public MatchResponse clearSlot(Long matchId, Long teamId, int slot, String username) {
+        Team team = teamRepository.findById(teamId).orElseThrow(() -> new NotFoundException("Team not found: " + teamId));
+        if (!team.isCoachedBy(username)) {
+            throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
+        }
+
         for (MatchPlayer matchPlayer : matchPlayerRepository.findMatchLineUpByMatchId(matchId)) {
             if (isInSlot(matchPlayer, teamId, slot)) {
                 matchPlayerRepository.delete(matchPlayer);
