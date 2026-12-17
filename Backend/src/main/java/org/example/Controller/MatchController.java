@@ -21,41 +21,14 @@ public class MatchController {
     }
 
     @PostMapping
-    public ResponseEntity<CreateMatchResponse> createMatch(@Valid @RequestBody CreateMatchRequest request) {
+    public ResponseEntity<CreateMatchResponse> createMatch(@Valid @RequestBody CreateMatchRequest request, Principal principal) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(matchService.createMatch(request));
+                .body(matchService.createMatch(request, principal.getName()));
     }
 
     @GetMapping("/{matchId}")
     public ResponseEntity<MatchResponse> getMatchById(@PathVariable Long matchId) {
         return ResponseEntity.ok(matchService.getMatchById(matchId));
-    }
-
-    @PostMapping("/{id}/players")
-    public ResponseEntity<AddPlayerToMatchResponse> addPlayerToMatch(@PathVariable Long id, @RequestBody @Valid AddPlayerRequest request) {
-        AddPlayerToMatchResponse matchPlayer = matchService.addPlayerToMatch(id, request.playerId, request.role);
-
-        return ResponseEntity.ok(matchPlayer);
-    }
-
-    @PatchMapping("/{matchId}/players/{playerId}")
-    public ResponseEntity<UpdatePlayerRoleResponse> updatePlayerRole(
-            @PathVariable Long matchId,
-            @PathVariable Long playerId,
-            @Valid @RequestBody UpdatePlayerRoleRequest request) {
-
-        return ResponseEntity.ok(
-                matchService.updatePlayerRole(matchId, playerId, request.role)
-        );
-    }
-
-    @DeleteMapping("/{matchId}/players/{playerId}")
-    public ResponseEntity<String> removePlayerFromMatch(
-            @PathVariable Long matchId,
-            @PathVariable Long playerId) {
-
-        matchService.removePlayerFromMatch(matchId, playerId);
-        return ResponseEntity.ok("Player removed from match");
     }
 
     @PutMapping("/{matchId}/teams/{teamId}/lineup/{slot}")

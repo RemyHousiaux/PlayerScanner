@@ -5,12 +5,10 @@ import org.example.Enums.MatchPlayerRole;
 import org.example.Exception.BadRequestException;
 import org.example.Exception.ForbiddenException;
 import org.example.Exception.NotFoundException;
-import org.example.dto.Match.AddPlayerToMatchResponse;
 import org.example.dto.Match.CreateMatchRequest;
 import org.example.dto.Match.CreateMatchResponse;
 import org.example.dto.Match.MatchResponse;
 import org.example.dto.Match.PlayerInMatch;
-import org.example.dto.Match.UpdatePlayerRoleResponse;
 import org.example.dto.Team.TeamName;
 import org.example.model.Match;
 import org.example.model.MatchPlayer;
@@ -43,10 +41,14 @@ public class MatchService {
 
 
     @Transactional
-    public CreateMatchResponse createMatch(CreateMatchRequest request) {
+    public CreateMatchResponse createMatch(CreateMatchRequest request, String username) {
         Team homeTeam = teamRepository.findById(request.homeTeamId()).orElseThrow(() -> new NotFoundException("Équipe domicile introuvable avec l'id : " + request.homeTeamId()));
 
         Team awayTeam = teamRepository.findById(request.awayTeamId()).orElseThrow(() -> new NotFoundException("Équipe extérieure introuvable avec l'id : " + request.awayTeamId()));
+
+        if (!homeTeam.isCoachedBy(username) && !awayTeam.isCoachedBy(username)){
+            throw new ForbiddenException("Vous n'êtes le coach d'aucune de ces deux équipes");
+        }
 
         Match match = new Match();
         match.setHomeTeam(homeTeam);
@@ -55,17 +57,6 @@ public class MatchService {
         Match saved = matchRepository.save(match);
 
         return new CreateMatchResponse(saved.getId(), saved.getHomeTeam().getId(), saved.getHomeTeam().getName(), saved.getAwayTeam().getId(), saved.getAwayTeam().getName(), saved.getCreatedAt(), saved.getMatchDate(), saved.getStatus());
-    }
-
-    @Transactional
-    public AddPlayerToMatchResponse addPlayerToMatch(Long matchId, Long playerId, MatchPlayerRole role){
-        Match match = matchRepository.findById(matchId).orElseThrow(() -> new NotFoundException("Match introuvable avec l'id : " + matchId));
-
-        Player player = playerRepository.findById(playerId).orElseThrow(() -> new NotFoundException("Joueur introuvable avec l'id : " + playerId));
-
-        MatchPlayer matchPlayer = new MatchPlayer(match,player,role);
-        MatchPlayer saved = matchPlayerRepository.save(matchPlayer);
-        return new AddPlayerToMatchResponse(saved.getMatch().getId(), saved.getPlayer().getId(), saved.getPlayer().getFirstName(), saved.getPlayer().getLastName(), saved.getPlayer().getTeam().getName(), saved.getRole());
     }
 
     @Transactional
@@ -78,28 +69,6 @@ public class MatchService {
         TeamName awayTeam = new TeamName(match.getAwayTeam().getId(), match.getAwayTeam().getName());
 
         return new MatchResponse(match.getId(), homeTeam, awayTeam, players, match.getMatchDate(), match.getStatus());
-    }
-
-    @Transactional
-    public UpdatePlayerRoleResponse updatePlayerRole(
-            Long matchId, Long playerId, MatchPlayerRole role) {
-
-        MatchPlayer matchPlayer = matchPlayerRepository.findMatchPlayer(matchId, playerId).orElseThrow(() -> new NotFoundException("Player is not in this match"));
-
-        matchPlayer.setRole(role);
-        if (role == MatchPlayerRole.REMPLACANT) {
-            matchPlayer.setSlot(null); // un remplaçant n'occupe pas de rond sur le terrain
-        }
-        MatchPlayer saved = matchPlayerRepository.save(matchPlayer);
-
-        return new UpdatePlayerRoleResponse(saved.getMatch().getId(),saved.getPlayer().getId(),saved.getRole());
-    }
-
-    @Transactional
-    public void removePlayerFromMatch(Long matchId, Long playerId) {
-        MatchPlayer matchPlayer = matchPlayerRepository.findMatchPlayer(matchId, playerId).orElseThrow(() -> new NotFoundException("Player is not in this match"));
-
-        matchPlayerRepository.delete(matchPlayer);
     }
 
     // Place un joueur dans un rond du terrain. S'il y avait déjà quelqu'un, il est remplacé.
