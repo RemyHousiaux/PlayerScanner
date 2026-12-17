@@ -54,8 +54,8 @@ public class TeamService {
 
     // Les équipes que cet utilisateur a le droit de modifier (liste vide s'il n'est pas coach)
     @Transactional
-    public List<Long> getCoachedTeamIds(String username){
-        return teamRepository.findIdsByCoachUsername(username);
+    public List<Long> getCoachedTeamIds(Long userId){
+        return teamRepository.findIdsByCoachId(userId);
     }
 
     @Transactional
@@ -73,9 +73,9 @@ public class TeamService {
     }
 
     @Transactional
-    public TeamPlayer addTeamPlayer(Long teamId, CreatePlayerRequest request, String username){
+    public TeamPlayer addTeamPlayer(Long teamId, CreatePlayerRequest request, Long userId){
         Team team = teamRepository.findById(teamId).orElseThrow(() -> new NotFoundException("Team not found: " + teamId));
-        if (!team.isCoachedBy(username)) {
+        if (!team.isCoachedBy(userId)) {
             throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
         }
         Player player = new Player();

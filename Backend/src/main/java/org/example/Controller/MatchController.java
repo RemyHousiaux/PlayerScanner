@@ -1,13 +1,14 @@
 package org.example.Controller;
 
 import jakarta.validation.Valid;
+import org.example.Service.AppUserDetails;
 import org.example.Service.MatchService;
 import org.example.dto.Match.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/matches")
@@ -21,9 +22,9 @@ public class MatchController {
     }
 
     @PostMapping
-    public ResponseEntity<CreateMatchResponse> createMatch(@Valid @RequestBody CreateMatchRequest request, Principal principal) {
+    public ResponseEntity<CreateMatchResponse> createMatch(@Valid @RequestBody CreateMatchRequest request, @AuthenticationPrincipal AppUserDetails user) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(matchService.createMatch(request, principal.getName()));
+                .body(matchService.createMatch(request, user.getId()));
     }
 
     @GetMapping("/{matchId}")
@@ -37,8 +38,8 @@ public class MatchController {
             @PathVariable Long teamId,
             @PathVariable int slot,
             @Valid @RequestBody PlacePlayerRequest request,
-            Principal principal) {
-        return ResponseEntity.ok(matchService.placePlayer(matchId, teamId, slot, request.playerId(), principal.getName() ));
+            @AuthenticationPrincipal AppUserDetails user) {
+        return ResponseEntity.ok(matchService.placePlayer(matchId, teamId, slot, request.playerId(), user.getId() ));
     }
 
     @DeleteMapping("/{matchId}/teams/{teamId}/lineup/{slot}")
@@ -46,8 +47,8 @@ public class MatchController {
             @PathVariable Long matchId,
             @PathVariable Long teamId,
             @PathVariable int slot,
-            Principal principal) {
-        return ResponseEntity.ok(matchService.clearSlot(matchId, teamId, slot, principal.getName()));
+            @AuthenticationPrincipal AppUserDetails user) {
+        return ResponseEntity.ok(matchService.clearSlot(matchId, teamId, slot, user.getId()));
     }
 
 }

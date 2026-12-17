@@ -31,16 +31,16 @@ class TeamServiceTest {
 
     @Test
     void addTeamPlayer_userIsNotTheCoach_throwsForbidden() {
-        // 1. Préparer : une équipe entraînée par coach_jean
+        // 1. Préparer : une équipe entraînée par l'utilisateur 1
         User coach = new User();
-        coach.setUsername("coach_jean");
+        coach.setId(1L);
         Team team = new Team();
         team.setCoach(coach);
         when(teamRepository.findById(1L)).thenReturn(Optional.of(team));
 
         // 2. Agir : quelqu'un d'autre essaie d'ajouter un joueur
         assertThrows(ForbiddenException.class,
-                () -> teamService.addTeamPlayer(1L, request, "spectateur_luc"));
+                () -> teamService.addTeamPlayer(1L, request, 2L));
 
         // 3. Vérifier : rien n'est enregistré
         verify(playerRepository, never()).save(any());
