@@ -52,6 +52,12 @@ public class TeamService {
         return teamMatches;
     }
 
+    // Les équipes que cet utilisateur a le droit de modifier (liste vide s'il n'est pas coach)
+    @Transactional
+    public List<Long> getCoachedTeamIds(String username){
+        return teamRepository.findIdsByCoachUsername(username);
+    }
+
     @Transactional
     public TeamDetails getTeamById(Long id){
         Team team = teamRepository.findById(id).orElseThrow(() -> new NotFoundException("Team not found: " + id));
