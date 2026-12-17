@@ -1,13 +1,14 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import PitchScan from "../PitchScan";
 import type { ClubSummary } from "../types";
 import "./Pages.css";
 
 type HomePageProps = {
+    accountMenu: ReactNode; // les boutons de connexion, fournis par App
     onClubFound: (club: ClubSummary) => void;
 };
 
-function HomePage({onClubFound }: HomePageProps) {
+function HomePage({ accountMenu, onClubFound }: HomePageProps) {
     const [searchText, setSearchText] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
@@ -38,6 +39,9 @@ function HomePage({onClubFound }: HomePageProps) {
         <div className="page">
             <header className="page-header">
                 <span className="brand">PlayerScanner</span>
+                <div className="header-actions">
+                    {accountMenu}
+                </div>
             </header>
 
             <main className="home">

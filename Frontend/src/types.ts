@@ -7,6 +7,12 @@ export type MatchStatus =
     | "FINI"
     | "ANNULE";
 
+// Même forme que le record Java CurrentUser
+export interface CurrentUser {
+    username: string;
+    coachedTeamIds: number[]; // les équipes que l'utilisateur a le droit de modifier
+}
+
 export interface ClubSummary {
     id: number;
     name: string;

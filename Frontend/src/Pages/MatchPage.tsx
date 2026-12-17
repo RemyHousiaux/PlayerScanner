@@ -1,13 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Pitch from "../Pitch";
 import PlayerPicker from "../PlayerPicker";
+import { fetchWithCsrf, writeErrorMessage } from "../api";
 import type { Match, MatchStatus } from "../types";
 import "./Pages.css";
 import "./MatchPage.css";
 
 type MatchPageProps = {
+    accountMenu: ReactNode; // les boutons de connexion, fournis par App
     matchId: number;
-    canEdit: boolean;
+    coachedTeamIds: number[]; // les équipes du coach connecté (vide pour un visiteur)
     onBack: () => void;
 };
 
@@ -19,7 +21,7 @@ const statusLabels: Record<MatchStatus, string> = {
     ANNULE: "Annulé",
 };
 
-function MatchPage({ matchId, canEdit, onBack }: MatchPageProps) {
+function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPageProps) {
     const [match, setMatch] = useState<Match | null>(null);
     const [error, setError] = useState("");
     const [side, setSide] = useState<"home" | "away">("home"); // l'équipe affichée
@@ -42,7 +44,10 @@ function MatchPage({ matchId, canEdit, onBack }: MatchPageProps) {
             <div className="page">
                 <header className="page-header">
                     <span className="brand">PlayerScanner</span>
-                    <button type="button" className="button-quiet" onClick={onBack}>Retour</button>
+                    <div className="header-actions">
+                        <button type="button" className="button-quiet" onClick={onBack}>Retour</button>
+                        {accountMenu}
+                    </div>
                 </header>
                 {error ? <p className="message-error" role="alert">{error}</p> : <p>Chargement du match…</p>}
             </div>
@@ -50,6 +55,7 @@ function MatchPage({ matchId, canEdit, onBack }: MatchPageProps) {
     }
 
     const team = side === "home" ? match.homeTeam : match.awayTeam;
+    const canEdit = coachedTeamIds.includes(team.id); // dépend de l'équipe affichée : on ne touche pas à l'adversaire
     const playersInMatch = match.players.filter((player) => player.teamId === team.id);
     const placedPlayers = playersInMatch.filter((player) => player.slot !== null);
     const otherPlayers = playersInMatch.filter((player) => player.slot === null);
@@ -62,18 +68,19 @@ function MatchPage({ matchId, canEdit, onBack }: MatchPageProps) {
 
         try {
             const response = playerId === null
-                ? await fetch(url, { method: "DELETE" })
-                : await fetch(url, {
+                ? await fetchWithCsrf(url, { method: "DELETE" })
+                : await fetchWithCsrf(url, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ playerId }),
                 });
             if (!response.ok) {
-                throw new Error(`Erreur ${response.status}`);
+                setError(writeErrorMessage(response, "La composition n'a pas pu être enregistrée. Réessaie."));
+                return;
             }
             setMatch((await response.json()) as Match); // le backend renvoie le match à jour
         } catch {
-            setError("La composition n'a pas pu être enregistrée. Réessaie.");
+            setError("Le serveur ne répond pas. Réessaie dans un instant.");
         }
     }
 
@@ -81,7 +88,10 @@ function MatchPage({ matchId, canEdit, onBack }: MatchPageProps) {
         <div className="page">
             <header className="page-header">
                 <span className="brand">PlayerScanner</span>
-                <button type="button" className="button-quiet" onClick={onBack}>Retour</button>
+                <div className="header-actions">
+                    <button type="button" className="button-quiet" onClick={onBack}>Retour</button>
+                    {accountMenu}
+                </div>
             </header>
 
             <main className="match">
