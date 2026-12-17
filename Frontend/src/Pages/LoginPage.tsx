@@ -5,11 +5,12 @@ import "./Pages.css";
 
 type LoginPageProps = {
     onCancel: () => void;
+    onRegisterClick: () => void;
     onLoggedIn: (user: CurrentUser) => void;
 };
 
-function LoginPage({ onCancel, onLoggedIn }: LoginPageProps) {
-    const [username, setUsername] = useState("");
+function LoginPage({ onCancel, onRegisterClick, onLoggedIn }: LoginPageProps) {
+    const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -20,9 +21,9 @@ function LoginPage({ onCancel, onLoggedIn }: LoginPageProps) {
         setLoading(true);
 
         try {
-            const user = await login(username.trim(), password);
+            const user = await login(email.trim(), password);
             if (user === null) {
-                setError("Nom d'utilisateur ou mot de passe incorrect.");
+                setError("Email ou mot de passe incorrect.");
                 setPassword("");
                 return;
             }
@@ -46,13 +47,13 @@ function LoginPage({ onCancel, onLoggedIn }: LoginPageProps) {
 
                 <form className="match-form" onSubmit={handleSubmit}>
                     <label>
-                        Nom d'utilisateur
+                        Email
                         <input
+                            type="email"
                             required
                             autoComplete="username"
-                            autoCapitalize="none"
-                            value={username}
-                            onChange={(event) => setUsername(event.target.value)}
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
                         />
                     </label>
                     <label>
@@ -70,6 +71,11 @@ function LoginPage({ onCancel, onLoggedIn }: LoginPageProps) {
                     </button>
                     {error && <p className="message-error" role="alert">{error}</p>}
                 </form>
+
+                <p className="login-switch">
+                    Pas encore de compte ?{" "}
+                    <button type="button" className="button-quiet" onClick={onRegisterClick}>Créer un compte</button>
+                </p>
             </main>
         </div>
     );

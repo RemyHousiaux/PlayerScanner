@@ -1,4 +1,4 @@
-import type { CurrentUser } from "./types";
+import type { CurrentUser, RegisterRequest } from "./types";
 
 // Les appels au backend liés à la connexion, et les requêtes qui modifient des données.
 // Le cookie de session est envoyé automatiquement par le navigateur : rien à faire pour lui.
@@ -30,12 +30,12 @@ export async function fetchCurrentUser(): Promise<CurrentUser | null> {
     return (await response.json()) as CurrentUser;
 }
 
-// Renvoie l'utilisateur connecté, ou null si le nom ou le mot de passe est faux
-export async function login(username: string, password: string): Promise<CurrentUser | null> {
+// Renvoie l'utilisateur connecté, ou null si l'email ou le mot de passe est faux
+export async function login(email: string, password: string): Promise<CurrentUser | null> {
     const response = await fetchWithCsrf("/api/auth/login", {
         method: "POST",
         // URLSearchParams = format d'un formulaire HTML classique, celui que formLogin() attend (pas du JSON)
-        body: new URLSearchParams({ username, password }),
+        body: new URLSearchParams({ email, password }),
     });
     if (response.status === 401) return null;
     if (!response.ok) {
@@ -48,6 +48,27 @@ export async function login(username: string, password: string): Promise<Current
         throw new Error("Session absente après la connexion");
     }
     return user;
+}
+
+// Crée un compte coach. Renvoie null si tout va bien, sinon la raison du refus à afficher.
+export async function register(request: RegisterRequest): Promise<string | null> {
+    const response = await fetchWithCsrf("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+    });
+    if (response.status === 409) {
+        // Email déjà pris : le message vient de ConflictException, côté Java
+        const problem = (await response.json()) as { detail: string };
+        return problem.detail;
+    }
+    if (response.status === 400) {
+        return "Vérifie le nom, l'email et le mot de passe.";
+    }
+    if (!response.ok) {
+        throw new Error(`Erreur ${response.status}`);
+    }
+    return null;
 }
 
 export async function logout(): Promise<void> {

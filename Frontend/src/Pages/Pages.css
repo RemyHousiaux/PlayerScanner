@@ -352,6 +352,15 @@
   padding: clamp(24px, 6vw, 72px) 0;
 }
 
+.login-switch {
+  margin-top: 24px;
+}
+
+.form-hint {
+  margin-top: -8px;
+  font-size: 14px;
+}
+
 .create-match-home {
   margin: 12px 0 0;
   font-size: 18px;
