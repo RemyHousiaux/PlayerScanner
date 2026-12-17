@@ -1,6 +1,7 @@
+import { fetchWithCsrf, writeErrorMessage } from "../api";
 import type {CreatePlayerRequest, Team, TeamMatch, TeamPlayer} from "../types";
 import "./Pages.css";
-import {useEffect, useState, type SubmitEvent} from "react";
+import {useEffect, useState, type ReactNode, type SubmitEvent} from "react";
 
 // Les positions possibles : value = nom de l'enum Java PositionOnField, label = texte affiché
 const positions = [
@@ -18,13 +19,15 @@ const positions = [
 ];
 
 type TeamPageProps = {
+    accountMenu: ReactNode; // les boutons de connexion, fournis par App
     team: Team;
+    canEdit: boolean; // true si l'utilisateur connecté est le coach de cette équipe
     onBack: () => void;
     onMatchSelected: (matchId: number) => void;
     onCreateMatch: () => void;
 };
 
-function TeamPage({ team, onBack, onMatchSelected, onCreateMatch }: TeamPageProps) {
+function TeamPage({ accountMenu, team, canEdit, onBack, onMatchSelected, onCreateMatch }: TeamPageProps) {
     const [matches, setMatches] = useState<TeamMatch[] | null>(null);
     const [error, setError] = useState("");
     const [players, setPlayers] = useState<TeamPlayer[] | null>(null);
@@ -73,14 +76,15 @@ function TeamPage({ team, onBack, onMatchSelected, onCreateMatch }: TeamPageProp
         };
 
         try{
-            const response = await fetch(`/api/clubs/team/${team.id}/players`, {
+            const response = await fetchWithCsrf(`/api/clubs/team/${team.id}/players`, {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(newPlayer),
             });
 
             if (!response.ok){
-                throw new Error(`Le joueur n'a pas pu etre créé (${response.status})`);
+                setFormError(writeErrorMessage(response, "Le joueur n'a pas pu être ajouté."));
+                return;
             }
 
             const createdPlayer = (await response.json()) as TeamPlayer;
@@ -92,7 +96,7 @@ function TeamPage({ team, onBack, onMatchSelected, onCreateMatch }: TeamPageProp
             setLastName("");
             setPosition("");
         }catch {
-            setFormError("Le joueur n'a pas pu etre ajouté.")
+            setFormError("Le serveur ne répond pas. Réessaie dans un instant.");
         }finally {
             setSaving(false);
         }
@@ -102,7 +106,10 @@ function TeamPage({ team, onBack, onMatchSelected, onCreateMatch }: TeamPageProp
         <div className="page">
             <header className="page-header">
                 <span className="brand">PlayerScanner</span>
-                <button type="button" className="button-quiet" onClick={onBack}>Retour au club</button>
+                <div className="header-actions">
+                    <button type="button" className="button-quiet" onClick={onBack}>Retour au club</button>
+                    {accountMenu}
+                </div>
             </header>
             <main className="team">
                 <h1 className="page-title team-title">{team.name}</h1>
@@ -110,11 +117,13 @@ function TeamPage({ team, onBack, onMatchSelected, onCreateMatch }: TeamPageProp
                 <section>
                     <h2 className="club-subtitle">Matchs</h2>
 
-                    <div className="team-actions">
-                        <button type="button" className="button-quiet" onClick={onCreateMatch}>
-                            Créer un match
-                        </button>
-                    </div>
+                    {canEdit && (
+                        <div className="team-actions">
+                            <button type="button" className="button-quiet" onClick={onCreateMatch}>
+                                Créer un match
+                            </button>
+                        </div>
+                    )}
                     {error && <p className="message-error" role="alert">{error}</p>}
                     {!error && matches === null && <p>Chargement…</p>}
                     {matches?.length === 0 && <p>Cette équipe n'a pas encore de match.</p>}
@@ -147,30 +156,32 @@ function TeamPage({ team, onBack, onMatchSelected, onCreateMatch }: TeamPageProp
                         </ul>
                     )}
 
-                    <form className="player-form" onSubmit={handleSubmit}>
-                        <h3>Ajouter un joueur</h3>
-                        <label>
-                            Prénom
-                            <input required maxLength={50} value={firstName} onChange={(event) => setFirstName(event.target.value)} />
-                        </label>
-                        <label>
-                            Nom
-                            <input required maxLength={50} value={lastName} onChange={(event) => setLastName(event.target.value)} />
-                        </label>
-                        <label>
-                            Position
-                            <select value={position} onChange={(event) => setPosition(event.target.value)}>
-                                <option value="">Non précisée</option>
-                                {positions.map((option) => (
-                                    <option key={option.value} value={option.value}>{option.label}</option>
-                                ))}
-                            </select>
-                        </label>
-                        <button type="submit" disabled={saving}>
-                            {saving ? "Ajout…" : "Ajouter"}
-                        </button>
-                        {formError && <p className="message-error" role="alert">{formError}</p>}
-                    </form>
+                    {canEdit && (
+                        <form className="player-form" onSubmit={handleSubmit}>
+                            <h3>Ajouter un joueur</h3>
+                            <label>
+                                Prénom
+                                <input required maxLength={50} value={firstName} onChange={(event) => setFirstName(event.target.value)} />
+                            </label>
+                            <label>
+                                Nom
+                                <input required maxLength={50} value={lastName} onChange={(event) => setLastName(event.target.value)} />
+                            </label>
+                            <label>
+                                Position
+                                <select value={position} onChange={(event) => setPosition(event.target.value)}>
+                                    <option value="">Non précisée</option>
+                                    {positions.map((option) => (
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    ))}
+                                </select>
+                            </label>
+                            <button type="submit" disabled={saving}>
+                                {saving ? "Ajout…" : "Ajouter"}
+                            </button>
+                            {formError && <p className="message-error" role="alert">{formError}</p>}
+                        </form>
+                    )}
                 </section>
             </main>
         </div>

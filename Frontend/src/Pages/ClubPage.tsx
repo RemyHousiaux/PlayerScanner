@@ -1,14 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { ClubSummary, Team } from "../types";
 import "./Pages.css";
 
 type ClubPageProps = {
+    accountMenu: ReactNode; // les boutons de connexion, fournis par App
     club: ClubSummary;
     onBack: () => void;
     onTeamSelected: (team: Team) => void;
 };
 
-function ClubPage({ club, onBack, onTeamSelected }: ClubPageProps) {
+function ClubPage({ accountMenu, club, onBack, onTeamSelected }: ClubPageProps) {
     // null = les équipes ne sont pas encore arrivées ; [] = le club n'a aucune équipe
     const [teams, setTeams] = useState<Team[] | null>(null);
     const [error, setError] = useState("");
@@ -30,9 +31,12 @@ function ClubPage({ club, onBack, onTeamSelected }: ClubPageProps) {
         <div className="page">
             <header className="page-header">
                 <span className="brand">PlayerScanner</span>
-                <button type="button" className="button-quiet" onClick={onBack}>
-                    Retour à l'accueil
-                </button>
+                <div className="header-actions">
+                    <button type="button" className="button-quiet" onClick={onBack}>
+                        Retour à l'accueil
+                    </button>
+                    {accountMenu}
+                </div>
             </header>
 
             <main className="club">

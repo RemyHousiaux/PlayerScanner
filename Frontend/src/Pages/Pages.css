@@ -36,6 +36,18 @@
   padding: 20px 0;
 }
 
+/* Bouton de retour et compte, à droite de l'en-tête */
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.account-error {
+  color: #ffb4a6;
+}
+
 .brand {
   color: var(--text);
   font-family: var(--display);
@@ -330,8 +342,9 @@
   cursor: not-allowed;
 }
 
-/* --- Création de match --- */
+/* --- Connexion et création de match --- */
 
+.login,
 .create-match {
   width: 100%;
   max-width: 560px;

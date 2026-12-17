@@ -1,14 +1,16 @@
-import { useState, type KeyboardEvent, type SubmitEvent } from "react";
+import { useState, type KeyboardEvent, type ReactNode, type SubmitEvent } from "react";
+import { fetchWithCsrf, writeErrorMessage } from "../api";
 import type { ClubSummary, Team } from "../types";
 import "./Pages.css";
 
 type CreateMatchPageProps = {
+    accountMenu: ReactNode; // les boutons de connexion, fournis par App
     team: Team;                             // l'équipe de la page : elle joue à domicile
     onCancel: () => void;
     onCreated: (matchId: number) => void;
 };
 
-function CreateMatchPage({ team, onCancel, onCreated }: CreateMatchPageProps) {
+function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatchPageProps) {
     // Recherche du club adverse
     const [clubName, setClubName] = useState("");
     const [opponentClub, setOpponentClub] = useState<ClubSummary | null>(null);
@@ -71,7 +73,7 @@ function CreateMatchPage({ team, onCancel, onCreated }: CreateMatchPageProps) {
         setSaving(true);
 
         try {
-            const response = await fetch("/api/matches", {
+            const response = await fetchWithCsrf("/api/matches", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -82,13 +84,14 @@ function CreateMatchPage({ team, onCancel, onCreated }: CreateMatchPageProps) {
             });
 
             if (!response.ok) {
-                throw new Error(`Erreur ${response.status}`);
+                setError(writeErrorMessage(response, "Le match n'a pas pu être créé. Vérifie les informations et réessaie."));
+                return;
             }
 
             const createdMatch = (await response.json()) as { id: number };
             onCreated(createdMatch.id);
         } catch {
-            setError("Le match n'a pas pu être créé. Vérifie les informations et réessaie.");
+            setError("Le serveur ne répond pas. Réessaie dans un instant.");
         } finally {
             setSaving(false);
         }
@@ -98,9 +101,12 @@ function CreateMatchPage({ team, onCancel, onCreated }: CreateMatchPageProps) {
         <div className="page">
             <header className="page-header">
                 <span className="brand">PlayerScanner</span>
-                <button type="button" className="button-quiet" onClick={onCancel}>
-                    Retour à l'équipe
-                </button>
+                <div className="header-actions">
+                    <button type="button" className="button-quiet" onClick={onCancel}>
+                        Retour à l'équipe
+                    </button>
+                    {accountMenu}
+                </div>
             </header>
 
             <main className="create-match">

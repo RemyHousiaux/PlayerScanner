@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import AccountMenu from "./AccountMenu";
+import { fetchCurrentUser } from "./api";
 import HomePage from "./Pages/HomePage";
 import ClubPage from "./Pages/ClubPage";
 import MatchPage from "./Pages/MatchPage";
 import CreateMatchPage from "./Pages/CreateMatchPage";
 import TeamPage from "./Pages/TeamPage";
-import type {ClubSummary, Team} from "./types";
+import LoginPage from "./Pages/LoginPage";
+import type {ClubSummary, CurrentUser, Team} from "./types";
 
 type Page = "home" | "club" | "create" | "match" | "team";
 
@@ -13,11 +16,41 @@ function App() {
     const [club, setClub] = useState<ClubSummary | null>(null);
     const [matchId, setMatchId] = useState<number | null>(null);
     const [team, setTeam] = useState<Team | null>(null);
+    const [user, setUser] = useState<CurrentUser | null>(null); // null = visiteur non connecté
+    const [showLogin, setShowLogin] = useState(false);
 
+    // Au chargement du site : le cookie de session est peut-être encore valable.
+    // En cas d'erreur, on reste simplement visiteur.
+    useEffect(() => {
+        fetchCurrentUser().then(setUser).catch(() => setUser(null));
+    }, []);
+
+    function handleLoggedOut() {
+        setUser(null);
+        if (page === "create") {
+            setPage("team"); // un visiteur ne peut pas créer de match
+        }
+    }
+
+    // La connexion remplace l'écran sans changer `page` : après, on revient où on était
+    if (showLogin) {
+        return (
+            <LoginPage
+                onCancel={() => setShowLogin(false)}
+                onLoggedIn={(loggedInUser) => {
+                    setUser(loggedInUser);
+                    setShowLogin(false);
+                }}
+            />
+        )
+    }
+
+    const accountMenu = <AccountMenu user={user} onLoginClick={() => setShowLogin(true)} onLoggedOut={handleLoggedOut} />;
+    const coachedTeamIds = user?.coachedTeamIds ?? [];
 
     if (page === "create" && team !== null){
         return (
-            <CreateMatchPage team={team} onCancel={() => setPage("team")} onCreated={(newMatchId) =>{
+            <CreateMatchPage accountMenu={accountMenu} team={team} onCancel={() => setPage("team")} onCreated={(newMatchId) =>{
                 setMatchId(newMatchId);
                 setPage("match");
             }}>
@@ -27,21 +60,20 @@ function App() {
 
     if (page === "match" && matchId !== null){
         return (
-            // canEdit : à remplacer par « l'utilisateur est le coach » quand la connexion existera
-            <MatchPage onBack={() => setPage(team !== null ? "team" : "home")} matchId={matchId} canEdit={true}></MatchPage>
+            <MatchPage accountMenu={accountMenu} onBack={() => setPage(team !== null ? "team" : "home")} matchId={matchId} coachedTeamIds={coachedTeamIds}></MatchPage>
         )
     }
 
     if (page === "club" && club !== null){
         return (
-            <ClubPage club={club} onBack={() => setPage("home")} onTeamSelected={(clickedTeam) => {setTeam(clickedTeam); setPage("team")}}></ClubPage>
+            <ClubPage accountMenu={accountMenu} club={club} onBack={() => setPage("home")} onTeamSelected={(clickedTeam) => {setTeam(clickedTeam); setPage("team")}}></ClubPage>
         )
     }
 
 
     if (page === "team" && team !== null){
         return (
-        <TeamPage team={team} onBack={() => setPage("club")} onMatchSelected={(clickedMatchId) => {setMatchId(clickedMatchId); setPage("match")}} onCreateMatch={() => setPage("create")}>
+        <TeamPage accountMenu={accountMenu} team={team} canEdit={coachedTeamIds.includes(team.id)} onBack={() => setPage("club")} onMatchSelected={(clickedMatchId) => {setMatchId(clickedMatchId); setPage("match")}} onCreateMatch={() => setPage("create")}>
         </TeamPage>
         )
     }
@@ -50,6 +82,7 @@ function App() {
     if (page === "home"){
         return (
             <HomePage
+                accountMenu={accountMenu}
                 onClubFound={(foundClub) => {
                     setClub(foundClub);
                     setPage("club");
