@@ -1,6 +1,7 @@
 package org.example.Service;
 
 import jakarta.transaction.Transactional;
+import org.example.Exception.ForbiddenException;
 import org.example.Exception.NotFoundException;
 import org.example.dto.Team.*;
 import org.example.model.Match;
@@ -66,9 +67,11 @@ public class TeamService {
     }
 
     @Transactional
-    public TeamPlayer addTeamPlayer(Long teamId, CreatePlayerRequest request){
+    public TeamPlayer addTeamPlayer(Long teamId, CreatePlayerRequest request, String username){
         Team team = teamRepository.findById(teamId).orElseThrow(() -> new NotFoundException("Team not found: " + teamId));
-
+        if (!team.isCoachedBy(username)) {
+            throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
+        }
         Player player = new Player();
         player.setTeam(team);
         player.setFirstName(request.firstName());
@@ -80,5 +83,7 @@ public class TeamService {
 
         return new TeamPlayer(saved.getId(), saved.getFirstName(), saved.getLastName(), saved.getPreferredPosition() == null ? null : saved.getPreferredPosition().getLabel());
     }
+
+
 
 }

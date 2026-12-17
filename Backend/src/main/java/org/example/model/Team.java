@@ -41,6 +41,10 @@ public class Team {
         this.coach = coach;
     }
 
+    public boolean isCoachedBy(String username) {
+        return coach != null && coach.getUsername().equals(username);
+    }
+
     @PrePersist
     protected void onCreate() {
         if (this.createdAt == null) this.createdAt = Instant.now();
