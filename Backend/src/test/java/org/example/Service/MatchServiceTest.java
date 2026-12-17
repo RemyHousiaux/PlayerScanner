@@ -1,5 +1,6 @@
 package org.example.Service;
 
+import org.example.Enums.MatchPlayerRole;
 import org.example.Exception.BadRequestException;
 import org.example.model.Match;
 import org.example.model.MatchPlayer;
@@ -17,6 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -100,5 +102,29 @@ class MatchServiceTest {
         assertEquals(1L, saved.getPlayer().getId());
         assertEquals(5, saved.getSlot());
     }
+
+    @Test
+    void placePlayer_occupiedSlot_removesPreviousPlayer() {
+        // 1. Préparer : comme dans le test précédent
+        Match match = matchRepository.findById(1L).get();
+        when(matchRepository.findMatchWithTeamsById(1L)).thenReturn(Optional.of(match));
+
+        // NOUVEAU : le joueur 2 occupe déjà le poste 5
+        Player previousPlayer = new Player();
+        previousPlayer.setId(2L);
+        previousPlayer.setTeam(match.getHomeTeam());
+
+        MatchPlayer occupied = new MatchPlayer(match, previousPlayer, MatchPlayerRole.TITULAIRE);
+        occupied.setSlot(5);
+        when(matchPlayerRepository.findMatchLineUpByMatchId(1L)).thenReturn(List.of(occupied));
+
+
+        // 2. Agir : on place le joueur 1 au même poste
+        matchService.placePlayer(1L, 1L, 5, 1L);
+
+        // 3. Vérifier : l'ancien joueur a été retiré
+        verify(matchPlayerRepository).delete(occupied);
+    }
+
 
 }
