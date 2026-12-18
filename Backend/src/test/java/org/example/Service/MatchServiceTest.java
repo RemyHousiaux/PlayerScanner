@@ -45,7 +45,7 @@ class MatchServiceTest {
         awayTeam.setId(2L);
 
         User coach = new User();
-        coach.setUsername("coach_jean");
+        coach.setId(1L);
         homeTeam.setCoach(coach);
         awayTeam.setCoach(coach);
 
@@ -66,7 +66,7 @@ class MatchServiceTest {
     @Test
     void placePlayer_slotAbove11_throwsBadRequest() {
         BadRequestException e = assertThrows(BadRequestException.class,
-                () -> matchService.placePlayer(1L, 1L, 99, 1L, "coach_jean"));
+                () -> matchService.placePlayer(1L, 1L, 99, 1L, 1L));
 
         assertEquals("Le poste doit être compris entre 1 et 11", e.getMessage());
         verify(matchPlayerRepository, never()).save(any());
@@ -74,7 +74,7 @@ class MatchServiceTest {
 
     @Test
     void placePlayer_teamNotInMatch_throwsBadRequest(){
-        BadRequestException e = assertThrows(BadRequestException.class, () -> matchService.placePlayer(1L,100L,1,1L,"coach_jean"));
+        BadRequestException e = assertThrows(BadRequestException.class, () -> matchService.placePlayer(1L,100L,1,1L,1L));
 
         assertEquals("Cette équipe ne joue pas ce match", e.getMessage());
         verify(matchPlayerRepository, never()).save(any());
@@ -83,7 +83,7 @@ class MatchServiceTest {
     @Test
     void placePlayer_playerFromAnotherTeam_throwsBadRequest(){
         BadRequestException e = assertThrows(BadRequestException.class,
-                () -> matchService.placePlayer(1L, 2L, 1, 1L,"coach_jean"));
+                () -> matchService.placePlayer(1L, 2L, 1, 1L,1L));
 
         assertEquals("Ce joueur ne fait pas partie de cette équipe", e.getMessage());
         verify(matchPlayerRepository, never()).save(any());
@@ -96,7 +96,7 @@ class MatchServiceTest {
         when(matchRepository.findMatchWithTeamsById(1L)).thenReturn(Optional.of(match));
 
         // 2. Agir : joueur 1, équipe 1, poste 5
-        matchService.placePlayer(1L, 1L, 5, 1L,"coach_jean");
+        matchService.placePlayer(1L, 1L, 5, 1L,1L);
 
         // 3. Vérifier : on récupère ce qui a été donné à save()
         ArgumentCaptor<MatchPlayer> captor = ArgumentCaptor.forClass(MatchPlayer.class);
@@ -124,7 +124,7 @@ class MatchServiceTest {
 
 
         // 2. Agir : on place le joueur 1 au même poste
-        matchService.placePlayer(1L, 1L, 5, 1L,"coach_jean");
+        matchService.placePlayer(1L, 1L, 5, 1L,1L);
 
         // 3. Vérifier : l'ancien joueur a été retiré
         verify(matchPlayerRepository).delete(occupied);
@@ -134,7 +134,7 @@ class MatchServiceTest {
     void placePlayer_userIsNotTheCoach_throwsForbidden(){
         // Agir : une demande valide, mais faite par quelqu'un d'autre
         assertThrows(ForbiddenException.class,
-                () -> matchService.placePlayer(1L, 1L, 5, 1L, "spectateur_luc"));
+                () -> matchService.placePlayer(1L, 1L, 5, 1L, 2L));
 
         // Vérifier : rien n'est enregistré
         verify(matchPlayerRepository, never()).save(any());

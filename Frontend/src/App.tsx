@@ -7,6 +7,7 @@ import MatchPage from "./Pages/MatchPage";
 import CreateMatchPage from "./Pages/CreateMatchPage";
 import TeamPage from "./Pages/TeamPage";
 import LoginPage from "./Pages/LoginPage";
+import RegisterPage from "./Pages/RegisterPage";
 import type {ClubSummary, CurrentUser, Team} from "./types";
 
 type Page = "home" | "club" | "create" | "match" | "team";
@@ -17,7 +18,7 @@ function App() {
     const [matchId, setMatchId] = useState<number | null>(null);
     const [team, setTeam] = useState<Team | null>(null);
     const [user, setUser] = useState<CurrentUser | null>(null); // null = visiteur non connecté
-    const [showLogin, setShowLogin] = useState(false);
+    const [authScreen, setAuthScreen] = useState<"login" | "register" | null>(null); // null = aucun des deux
 
     // Au chargement du site : le cookie de session est peut-être encore valable.
     // En cas d'erreur, on reste simplement visiteur.
@@ -32,20 +33,40 @@ function App() {
         }
     }
 
-    // La connexion remplace l'écran sans changer `page` : après, on revient où on était
-    if (showLogin) {
+    function handleLoggedIn(loggedInUser: CurrentUser) {
+        setUser(loggedInUser);
+        setAuthScreen(null);
+    }
+
+    function handleTeamCreated(createdTeam: Team) {
+        // Le créateur devient coach : on ajoute l'équipe à sa liste sans redemander /me au backend
+        setUser((current) => current && { ...current, coachedTeamIds: [...current.coachedTeamIds, createdTeam.id] });
+        setTeam(createdTeam);
+        setPage("team");
+    }
+
+    // La connexion ou l'inscription remplace l'écran sans changer `page` : après, on revient où on était
+    if (authScreen === "login") {
         return (
             <LoginPage
-                onCancel={() => setShowLogin(false)}
-                onLoggedIn={(loggedInUser) => {
-                    setUser(loggedInUser);
-                    setShowLogin(false);
-                }}
+                onCancel={() => setAuthScreen(null)}
+                onRegisterClick={() => setAuthScreen("register")}
+                onLoggedIn={handleLoggedIn}
             />
         )
     }
 
-    const accountMenu = <AccountMenu user={user} onLoginClick={() => setShowLogin(true)} onLoggedOut={handleLoggedOut} />;
+    if (authScreen === "register") {
+        return (
+            <RegisterPage
+                onCancel={() => setAuthScreen(null)}
+                onLoginClick={() => setAuthScreen("login")}
+                onRegistered={handleLoggedIn}
+            />
+        )
+    }
+
+    const accountMenu = <AccountMenu user={user} onLoginClick={() => setAuthScreen("login")} onLoggedOut={handleLoggedOut} />;
     const coachedTeamIds = user?.coachedTeamIds ?? [];
 
     if (page === "create" && team !== null){
@@ -66,7 +87,7 @@ function App() {
 
     if (page === "club" && club !== null){
         return (
-            <ClubPage accountMenu={accountMenu} club={club} onBack={() => setPage("home")} onTeamSelected={(clickedTeam) => {setTeam(clickedTeam); setPage("team")}}></ClubPage>
+            <ClubPage accountMenu={accountMenu} isLoggedIn={user !== null} onTeamCreated={handleTeamCreated} club={club} onBack={() => setPage("home")} onTeamSelected={(clickedTeam) => {setTeam(clickedTeam); setPage("team")}}></ClubPage>
         )
     }
 
@@ -83,6 +104,7 @@ function App() {
         return (
             <HomePage
                 accountMenu={accountMenu}
+                isLoggedIn={user !== null}
                 onClubFound={(foundClub) => {
                     setClub(foundClub);
                     setPage("club");

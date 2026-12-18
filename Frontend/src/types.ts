@@ -9,8 +9,15 @@ export type MatchStatus =
 
 // Même forme que le record Java CurrentUser
 export interface CurrentUser {
-    username: string;
+    username: string; // nom affiché, plusieurs personnes peuvent avoir le même
     coachedTeamIds: number[]; // les équipes que l'utilisateur a le droit de modifier
+}
+
+// Doit avoir les mêmes noms de champs que le record Java RegisterRequest
+export interface RegisterRequest {
+    username: string;
+    email: string;
+    password: string;
 }
 
 export interface ClubSummary {

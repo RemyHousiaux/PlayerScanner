@@ -1,9 +1,11 @@
 package org.example.Service;
 
 import jakarta.transaction.Transactional;
+import org.example.Exception.ConflictException;
 import org.example.Exception.ForbiddenException;
 import org.example.Exception.NotFoundException;
 import org.example.dto.Team.*;
+import org.example.model.Club;
 import org.example.model.Match;
 import org.example.model.Player;
 import org.example.model.Team;
@@ -11,6 +13,7 @@ import org.example.repository.ClubRepository;
 import org.example.repository.MatchRepository;
 import org.example.repository.PlayerRepository;
 import org.example.repository.TeamRepository;
+import org.example.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -23,12 +26,14 @@ public class TeamService {
     private final MatchRepository matchRepository;
     private final PlayerRepository playerRepository;
     private final ClubRepository clubRepository;
+    private final UserRepository userRepository;
 
-    public TeamService(TeamRepository teamRepository, MatchRepository matchRepository, PlayerRepository playerRepository, ClubRepository clubRepository){
+    public TeamService(TeamRepository teamRepository, MatchRepository matchRepository, PlayerRepository playerRepository, ClubRepository clubRepository, UserRepository userRepository){
         this.teamRepository = teamRepository;
         this.matchRepository = matchRepository;
         this.playerRepository = playerRepository;
         this.clubRepository = clubRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
@@ -42,6 +47,8 @@ public class TeamService {
         return teamsList;
     }
 
+
+
     @Transactional
     public List<TeamMatch> getTeamMatches(Long teamId){
         if (!teamRepository.existsById(teamId)) {
@@ -52,17 +59,41 @@ public class TeamService {
         return teamMatches;
     }
 
+
+
     // Les équipes que cet utilisateur a le droit de modifier (liste vide s'il n'est pas coach)
     @Transactional
-    public List<Long> getCoachedTeamIds(String username){
-        return teamRepository.findIdsByCoachUsername(username);
+    public List<Long> getCoachedTeamIds(Long userId){
+        return teamRepository.findIdsByCoachId(userId);
     }
+
+
+
+    // N'importe quel coach connecté peut créer une équipe : il en devient le coach
+    @Transactional
+    public TeamName createTeam(Long clubId, CreateTeamRequest request, Long userId){
+        Club club = clubRepository.findById(clubId).orElseThrow(() -> new NotFoundException("Club not found: " + clubId));
+
+        String name = request.name().strip();
+        if (teamRepository.existsByClubIdAndNameIgnoreCase(clubId, name)) {
+            throw new ConflictException("Ce club a déjà une équipe nommée « " + name + " ».");
+        }
+
+        // getReferenceById ne lit pas la base : on a juste besoin de l'id pour remplir coach_id
+        Team team = new Team(name, club, userRepository.getReferenceById(userId));
+        Team saved = teamRepository.save(team);
+        return new TeamName(saved.getId(), saved.getName());
+    }
+
+
 
     @Transactional
     public TeamDetails getTeamById(Long id){
         Team team = teamRepository.findById(id).orElseThrow(() -> new NotFoundException("Team not found: " + id));
         return new TeamDetails(team.getId(),team.getName(),team.getClub().getId());
     }
+
+
 
     @Transactional
     public List<TeamPlayer> getTeamPlayers(Long teamId){
@@ -72,10 +103,12 @@ public class TeamService {
         return playerRepository.findPlayersByTeamId(teamId).stream().map(player -> new TeamPlayer(player.getId(),player.getFirstName(), player.getLastName(), player.getPreferredPosition() == null ? null : player.getPreferredPosition().getLabel())).toList();
     }
 
+
+
     @Transactional
-    public TeamPlayer addTeamPlayer(Long teamId, CreatePlayerRequest request, String username){
+    public TeamPlayer addTeamPlayer(Long teamId, CreatePlayerRequest request, Long userId){
         Team team = teamRepository.findById(teamId).orElseThrow(() -> new NotFoundException("Team not found: " + teamId));
-        if (!team.isCoachedBy(username)) {
+        if (!team.isCoachedBy(userId)) {
             throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
         }
         Player player = new Player();

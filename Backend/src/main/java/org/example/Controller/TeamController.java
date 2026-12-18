@@ -1,13 +1,14 @@
 package org.example.Controller;
 
 import jakarta.validation.Valid;
+import org.example.Service.AppUserDetails;
 import org.example.Service.TeamService;
 import org.example.dto.Team.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
 import java.util.List;
 
 
@@ -27,6 +28,11 @@ public class TeamController {
         return ResponseEntity.ok(teamService.getTeamList(clubId));
     }
 
+    @PostMapping("/{clubId}/teams")
+    public ResponseEntity<TeamName> createTeam(@PathVariable Long clubId, @Valid @RequestBody CreateTeamRequest request, @AuthenticationPrincipal AppUserDetails user){
+        return ResponseEntity.status(HttpStatus.CREATED).body(teamService.createTeam(clubId, request, user.getId()));
+    }
+
     @GetMapping("/team/{teamId}/matches")
     public ResponseEntity<List<TeamMatch>> getListOfMatches( @PathVariable Long teamId){
         return ResponseEntity.ok(teamService.getTeamMatches(teamId));
@@ -43,8 +49,8 @@ public class TeamController {
     }
 
     @PostMapping("/team/{teamId}/players")
-    public ResponseEntity<TeamPlayer> addPlayer(@PathVariable Long teamId, @Valid @RequestBody CreatePlayerRequest request, Principal principal){
-        return ResponseEntity.status(HttpStatus.CREATED).body(teamService.addTeamPlayer(teamId, request, principal.getName()));
+    public ResponseEntity<TeamPlayer> addPlayer(@PathVariable Long teamId, @Valid @RequestBody CreatePlayerRequest request, @AuthenticationPrincipal AppUserDetails user){
+        return ResponseEntity.status(HttpStatus.CREATED).body(teamService.addTeamPlayer(teamId, request, user.getId()));
         //.status et pas .ok pour le code http qui est mis a 201 ce qui correspond a un create.
         //.ok est pour un code 200 en mode ça a marché.
     }

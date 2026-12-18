@@ -1,7 +1,10 @@
 package org.example.Controller;
 
 import org.example.Service.ClubService;
+import jakarta.validation.Valid;
 import org.example.dto.Club.ClubSummary;
+import org.example.dto.Club.CreateClubRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,6 +16,12 @@ public class ClubController {
 
     public ClubController(ClubService clubService){
         this.clubService = clubService;
+    }
+
+    // Réservé aux utilisateurs connectés : SecurityConfig exige une connexion pour tout ce qui n'est pas un GET
+    @PostMapping
+    public ResponseEntity<ClubSummary> createClub(@Valid @RequestBody CreateClubRequest request){
+        return ResponseEntity.status(HttpStatus.CREATED).body(clubService.createClub(request.name()));
     }
 
     @GetMapping("/search/{clubName}")

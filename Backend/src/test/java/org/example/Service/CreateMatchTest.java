@@ -35,9 +35,9 @@ class CreateMatchTest {
 
     @Test
     void createMatch_userCoachesNeitherTeam_throwsForbidden() {
-        // 1. Préparer : deux équipes entraînées par coach_jean
+        // 1. Préparer : deux équipes entraînées par l'utilisateur 1
         User coach = new User();
-        coach.setUsername("coach_jean");
+        coach.setId(1L);
         Team homeTeam = new Team();
         homeTeam.setCoach(coach);
         Team awayTeam = new Team();
@@ -48,7 +48,7 @@ class CreateMatchTest {
         CreateMatchRequest request = new CreateMatchRequest(1L, 2L, LocalDateTime.of(2027, 1, 10, 15, 0));
 
         ForbiddenException e = assertThrows(ForbiddenException.class,
-                () -> matchService.createMatch(request, "spectateur_luc"));
+                () -> matchService.createMatch(request, 2L));
 
         assertEquals("Vous n'êtes le coach d'aucune de ces deux équipes", e.getMessage());
         verify(matchRepository, never()).save(any());

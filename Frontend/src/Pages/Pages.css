@@ -256,6 +256,14 @@
   color: var(--text);
 }
 
+/* Club introuvable, sur l'accueil */
+.club-missing {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 16px;
+}
+
 /* --- Page équipe : matchs et effectif côte à côte --- */
 
 .team {
@@ -350,6 +358,15 @@
   max-width: 560px;
   margin: 0 auto;
   padding: clamp(24px, 6vw, 72px) 0;
+}
+
+.login-switch {
+  margin-top: 24px;
+}
+
+.form-hint {
+  margin-top: -8px;
+  font-size: 14px;
 }
 
 .create-match-home {

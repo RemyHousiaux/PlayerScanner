@@ -1,5 +1,6 @@
 import { fetchWithCsrf, writeErrorMessage } from "../api";
 import type {CreatePlayerRequest, Team, TeamMatch, TeamPlayer} from "../types";
+import { findFormError } from "../formValidation";
 import "./Pages.css";
 import {useEffect, useState, type ReactNode, type SubmitEvent} from "react";
 
@@ -66,6 +67,11 @@ function TeamPage({ accountMenu, team, canEdit, onBack, onMatchSelected, onCreat
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>){
         event.preventDefault(); // empêche le navigateur de recharger la page
+        const formError = findFormError(event.currentTarget);
+        if (formError !== null) {
+            setFormError(formError);
+            return;
+        }
         setFormError("");
         setSaving(true);
 
@@ -157,7 +163,7 @@ function TeamPage({ accountMenu, team, canEdit, onBack, onMatchSelected, onCreat
                     )}
 
                     {canEdit && (
-                        <form className="player-form" onSubmit={handleSubmit}>
+                        <form className="player-form" noValidate onSubmit={handleSubmit}>
                             <h3>Ajouter un joueur</h3>
                             <label>
                                 Prénom

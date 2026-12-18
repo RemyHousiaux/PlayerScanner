@@ -8,6 +8,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface ClubRepository extends JpaRepository<Club, Long> {
-    @Query("select club from Club club where club.name = :clubName")
+    // lower() des deux côtés : "rfc bioul" trouve "RFC Bioul"
+    @Query("select club from Club club where lower(club.name) = lower(:clubName)")
     Optional<Club> findClubByName(@Param("clubName") String clubName);
+
+    boolean existsByNameIgnoreCase(String name);
 }

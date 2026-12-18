@@ -41,12 +41,12 @@ public class MatchService {
 
 
     @Transactional
-    public CreateMatchResponse createMatch(CreateMatchRequest request, String username) {
+    public CreateMatchResponse createMatch(CreateMatchRequest request, Long userId) {
         Team homeTeam = teamRepository.findById(request.homeTeamId()).orElseThrow(() -> new NotFoundException("Équipe domicile introuvable avec l'id : " + request.homeTeamId()));
 
         Team awayTeam = teamRepository.findById(request.awayTeamId()).orElseThrow(() -> new NotFoundException("Équipe extérieure introuvable avec l'id : " + request.awayTeamId()));
 
-        if (!homeTeam.isCoachedBy(username) && !awayTeam.isCoachedBy(username)){
+        if (!homeTeam.isCoachedBy(userId) && !awayTeam.isCoachedBy(userId)){
             throw new ForbiddenException("Vous n'êtes le coach d'aucune de ces deux équipes");
         }
 
@@ -73,7 +73,7 @@ public class MatchService {
 
     // Place un joueur dans un rond du terrain. S'il y avait déjà quelqu'un, il est remplacé.
     @Transactional
-    public MatchResponse placePlayer(Long matchId, Long teamId, int slot, Long playerId, String username) {
+    public MatchResponse placePlayer(Long matchId, Long teamId, int slot, Long playerId, Long userId) {
         Match match = matchRepository.findById(matchId).orElseThrow(() -> new NotFoundException("Match introuvable avec l'id : " + matchId));
         Player player = playerRepository.findById(playerId).orElseThrow(() -> new NotFoundException("Joueur introuvable avec l'id : " + playerId));
 
@@ -87,7 +87,7 @@ public class MatchService {
         }
 
         Team team = isHomeTeam ? match.getHomeTeam() : match.getAwayTeam();
-        if (!team.isCoachedBy(username)) {
+        if (!team.isCoachedBy(userId)) {
             throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
         }
 
@@ -118,9 +118,9 @@ public class MatchService {
 
     // Vide un rond du terrain
     @Transactional
-    public MatchResponse clearSlot(Long matchId, Long teamId, int slot, String username) {
+    public MatchResponse clearSlot(Long matchId, Long teamId, int slot, Long userId) {
         Team team = teamRepository.findById(teamId).orElseThrow(() -> new NotFoundException("Team not found: " + teamId));
-        if (!team.isCoachedBy(username)) {
+        if (!team.isCoachedBy(userId)) {
             throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
         }
 

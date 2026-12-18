@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent, type ReactNode, type SubmitEvent } from "react";
 import { fetchWithCsrf, writeErrorMessage } from "../api";
 import type { ClubSummary, Team } from "../types";
+import { findFormError } from "../formValidation";
 import "./Pages.css";
 
 type CreateMatchPageProps = {
@@ -69,6 +70,11 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault(); // empêche le navigateur de recharger la page
+        const formError = findFormError(event.currentTarget);
+        if (formError !== null) {
+            setError(formError);
+            return;
+        }
         setError("");
         setSaving(true);
 
@@ -115,7 +121,7 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
                     À domicile : <strong>{team.name}</strong>
                 </p>
 
-                <form className="match-form" onSubmit={handleSubmit}>
+                <form className="match-form" noValidate onSubmit={handleSubmit}>
                     <label>
                         Club adverse
                         <span className="match-form-row">

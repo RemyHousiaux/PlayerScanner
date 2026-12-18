@@ -1,32 +1,46 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import PitchScan from "../PitchScan";
+import { fetchWithCsrf, readWriteError } from "../api";
 import type { ClubSummary } from "../types";
+import { findFormError } from "../formValidation";
 import "./Pages.css";
 
 type HomePageProps = {
     accountMenu: ReactNode; // les boutons de connexion, fournis par App
+    isLoggedIn: boolean; // un coach connecté peut créer le club qu'il ne trouve pas
     onClubFound: (club: ClubSummary) => void;
 };
 
-function HomePage({ accountMenu, onClubFound }: HomePageProps) {
+function HomePage({ accountMenu, isLoggedIn, onClubFound }: HomePageProps) {
     const [searchText, setSearchText] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [missingClub, setMissingClub] = useState(""); // le nom cherché, s'il n'existe pas encore
+    const [creating, setCreating] = useState(false);
 
     async function handleSearch(event: FormEvent<HTMLFormElement>) {
         event.preventDefault(); // Empêche le navigateur de recharger la page
+        const formError = findFormError(event.currentTarget);
+        if (formError !== null) {
+            setError(formError);
+            return;
+        }
         const clubName = searchText.trim();
         if (clubName === "") return;
 
         setError("");
+        setMissingClub("");
         setLoading(true);
 
         try {
             // encodeURIComponent permet d'avoir des espaces dans le nom du club
             const response = await fetch(`/api/clubs/search/${encodeURIComponent(clubName)}`);
-            if (!response.ok) {
-                setError(`Impossible de trouver « ${clubName} ». Vérifie le nom exact du club, majuscules comprises.`);
+            if (response.status === 404) {
+                setMissingClub(clubName);
                 return;
+            }
+            if (!response.ok) {
+                throw new Error(`Erreur ${response.status}`);
             }
             onClubFound((await response.json()) as ClubSummary);
         } catch {
@@ -35,6 +49,27 @@ function HomePage({ accountMenu, onClubFound }: HomePageProps) {
             setLoading(false);
         }
     }
+    async function createClub() {
+        setError("");
+        setCreating(true);
+        try {
+            const response = await fetchWithCsrf("/api/clubs", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: missingClub }),
+            });
+            if (!response.ok) {
+                setError(await readWriteError(response, "Le club n'a pas pu être créé. Réessaie."));
+                return;
+            }
+            onClubFound((await response.json()) as ClubSummary); // on ouvre directement la page du nouveau club
+        } catch {
+            setError("Le serveur ne répond pas. Réessaie dans un instant.");
+        } finally {
+            setCreating(false);
+        }
+    }
+
     return (
         <div className="page">
             <header className="page-header">
@@ -52,7 +87,7 @@ function HomePage({ accountMenu, onClubFound }: HomePageProps) {
                         Le coach encode, les supporters suivent les matches.
                     </p>
 
-                    <form className="search" onSubmit={handleSearch}>
+                    <form className="search" noValidate onSubmit={handleSearch}>
                         <label htmlFor="club-search">Rechercher un club</label>
                         <div className="search-row">
                             <input
@@ -67,6 +102,18 @@ function HomePage({ accountMenu, onClubFound }: HomePageProps) {
                                 {loading ? "Recherche…" : "Chercher"}
                             </button>
                         </div>
+                        {missingClub && (
+                            <div className="club-missing" role="status">
+                                <p>Aucun club ne s'appelle « {missingClub} ». Vérifie l'orthographe.</p>
+                                {isLoggedIn ? (
+                                    <button type="button" className="button-quiet" disabled={creating} onClick={() => void createClub()}>
+                                        {creating ? "Création…" : `Créer le club « ${missingClub} »`}
+                                    </button>
+                                ) : (
+                                    <p>Tu es coach de ce club ? Connecte-toi pour le créer.</p>
+                                )}
+                            </div>
+                        )}
                         {error && <p className="message-error" role="alert">{error}</p>}
                     </form>
                 </div>

@@ -41,8 +41,8 @@ public class Team {
         this.coach = coach;
     }
 
-    public boolean isCoachedBy(String username) {
-        return coach != null && coach.getUsername().equals(username);
+    public boolean isCoachedBy(Long userId) {
+        return coach != null && coach.getId().equals(userId);
     }
 
     @PrePersist
