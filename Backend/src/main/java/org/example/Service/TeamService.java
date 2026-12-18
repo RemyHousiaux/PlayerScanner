@@ -47,6 +47,8 @@ public class TeamService {
         return teamsList;
     }
 
+
+
     @Transactional
     public List<TeamMatch> getTeamMatches(Long teamId){
         if (!teamRepository.existsById(teamId)) {
@@ -57,11 +59,15 @@ public class TeamService {
         return teamMatches;
     }
 
+
+
     // Les équipes que cet utilisateur a le droit de modifier (liste vide s'il n'est pas coach)
     @Transactional
     public List<Long> getCoachedTeamIds(Long userId){
         return teamRepository.findIdsByCoachId(userId);
     }
+
+
 
     // N'importe quel coach connecté peut créer une équipe : il en devient le coach
     @Transactional
@@ -79,11 +85,15 @@ public class TeamService {
         return new TeamName(saved.getId(), saved.getName());
     }
 
+
+
     @Transactional
     public TeamDetails getTeamById(Long id){
         Team team = teamRepository.findById(id).orElseThrow(() -> new NotFoundException("Team not found: " + id));
         return new TeamDetails(team.getId(),team.getName(),team.getClub().getId());
     }
+
+
 
     @Transactional
     public List<TeamPlayer> getTeamPlayers(Long teamId){
@@ -92,6 +102,8 @@ public class TeamService {
         }
         return playerRepository.findPlayersByTeamId(teamId).stream().map(player -> new TeamPlayer(player.getId(),player.getFirstName(), player.getLastName(), player.getPreferredPosition() == null ? null : player.getPreferredPosition().getLabel())).toList();
     }
+
+
 
     @Transactional
     public TeamPlayer addTeamPlayer(Long teamId, CreatePlayerRequest request, Long userId){
