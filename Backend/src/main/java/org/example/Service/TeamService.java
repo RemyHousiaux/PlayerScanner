@@ -90,7 +90,7 @@ public class TeamService {
     @Transactional
     public TeamDetails getTeamById(Long id){
         Team team = teamRepository.findById(id).orElseThrow(() -> new NotFoundException("Team not found: " + id));
-        return new TeamDetails(team.getId(),team.getName(),team.getClub().getId());
+        return new TeamDetails(team.getId(),team.getName(),team.isGhost() ? null : team.getClub().getId());
     }
 
 
