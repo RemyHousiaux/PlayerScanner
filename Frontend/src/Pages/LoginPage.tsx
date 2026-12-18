@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { login } from "../api";
 import type { CurrentUser } from "../types";
+import { findFormError } from "../formValidation";
 import "./Pages.css";
 
 type LoginPageProps = {
@@ -17,6 +18,11 @@ function LoginPage({ onCancel, onRegisterClick, onLoggedIn }: LoginPageProps) {
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault(); // empêche le navigateur de recharger la page
+        const formError = findFormError(event.currentTarget);
+        if (formError !== null) {
+            setError(formError);
+            return;
+        }
         setError("");
         setLoading(true);
 
@@ -45,7 +51,7 @@ function LoginPage({ onCancel, onRegisterClick, onLoggedIn }: LoginPageProps) {
             <main className="login">
                 <h1 className="page-title">Connexion coach</h1>
 
-                <form className="match-form" onSubmit={handleSubmit}>
+                <form className="match-form" noValidate onSubmit={handleSubmit}>
                     <label>
                         Email
                         <input

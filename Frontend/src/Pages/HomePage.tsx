@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import PitchScan from "../PitchScan";
 import { fetchWithCsrf, readWriteError } from "../api";
 import type { ClubSummary } from "../types";
+import { findFormError } from "../formValidation";
 import "./Pages.css";
 
 type HomePageProps = {
@@ -19,6 +20,11 @@ function HomePage({ accountMenu, isLoggedIn, onClubFound }: HomePageProps) {
 
     async function handleSearch(event: FormEvent<HTMLFormElement>) {
         event.preventDefault(); // Empêche le navigateur de recharger la page
+        const formError = findFormError(event.currentTarget);
+        if (formError !== null) {
+            setError(formError);
+            return;
+        }
         const clubName = searchText.trim();
         if (clubName === "") return;
 
@@ -81,7 +87,7 @@ function HomePage({ accountMenu, isLoggedIn, onClubFound }: HomePageProps) {
                         Le coach encode, les supporters suivent les matches.
                     </p>
 
-                    <form className="search" onSubmit={handleSearch}>
+                    <form className="search" noValidate onSubmit={handleSearch}>
                         <label htmlFor="club-search">Rechercher un club</label>
                         <div className="search-row">
                             <input

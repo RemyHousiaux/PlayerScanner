@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import { fetchWithCsrf, readWriteError } from "../api";
 import type { ClubSummary, Team } from "../types";
+import { findFormError } from "../formValidation";
 import "./Pages.css";
 
 type ClubPageProps = {
@@ -35,6 +36,11 @@ function ClubPage({ accountMenu, isLoggedIn, club, onBack, onTeamSelected, onTea
 
     async function handleCreateTeam(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault(); // empêche le navigateur de recharger la page
+        const formError = findFormError(event.currentTarget);
+        if (formError !== null) {
+            setFormError(formError);
+            return;
+        }
         setFormError("");
         setSaving(true);
         try {
@@ -88,7 +94,7 @@ function ClubPage({ accountMenu, isLoggedIn, club, onBack, onTeamSelected, onTea
                 )}
 
                 {isLoggedIn && (
-                    <form className="player-form" onSubmit={handleCreateTeam}>
+                    <form className="player-form" noValidate onSubmit={handleCreateTeam}>
                         <h3>Ajouter mon équipe</h3>
                         <p>Tu en deviendras le coach.</p>
                         <label>

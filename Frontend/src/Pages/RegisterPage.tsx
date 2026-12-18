@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { login, register } from "../api";
 import type { CurrentUser } from "../types";
+import { findFormError } from "../formValidation";
 import "./Pages.css";
 
 type RegisterPageProps = {
@@ -18,6 +19,11 @@ function RegisterPage({ onCancel, onLoginClick, onRegistered }: RegisterPageProp
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault(); // empêche le navigateur de recharger la page
+        const formError = findFormError(event.currentTarget);
+        if (formError !== null) {
+            setError(formError);
+            return;
+        }
         setError("");
         setLoading(true);
         let accountCreated = false;
@@ -57,7 +63,7 @@ function RegisterPage({ onCancel, onLoginClick, onRegistered }: RegisterPageProp
             <main className="login">
                 <h1 className="page-title">Inscription coach</h1>
 
-                <form className="match-form" onSubmit={handleSubmit}>
+                <form className="match-form" noValidate onSubmit={handleSubmit}>
                     <label>
                         Nom
                         <input
