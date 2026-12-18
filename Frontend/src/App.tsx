@@ -38,6 +38,13 @@ function App() {
         setAuthScreen(null);
     }
 
+    function handleTeamCreated(createdTeam: Team) {
+        // Le créateur devient coach : on ajoute l'équipe à sa liste sans redemander /me au backend
+        setUser((current) => current && { ...current, coachedTeamIds: [...current.coachedTeamIds, createdTeam.id] });
+        setTeam(createdTeam);
+        setPage("team");
+    }
+
     // La connexion ou l'inscription remplace l'écran sans changer `page` : après, on revient où on était
     if (authScreen === "login") {
         return (
@@ -80,7 +87,7 @@ function App() {
 
     if (page === "club" && club !== null){
         return (
-            <ClubPage accountMenu={accountMenu} club={club} onBack={() => setPage("home")} onTeamSelected={(clickedTeam) => {setTeam(clickedTeam); setPage("team")}}></ClubPage>
+            <ClubPage accountMenu={accountMenu} isLoggedIn={user !== null} onTeamCreated={handleTeamCreated} club={club} onBack={() => setPage("home")} onTeamSelected={(clickedTeam) => {setTeam(clickedTeam); setPage("team")}}></ClubPage>
         )
     }
 
@@ -97,6 +104,7 @@ function App() {
         return (
             <HomePage
                 accountMenu={accountMenu}
+                isLoggedIn={user !== null}
                 onClubFound={(foundClub) => {
                     setClub(foundClub);
                     setPage("club");

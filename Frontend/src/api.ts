@@ -78,6 +78,15 @@ export async function logout(): Promise<void> {
     }
 }
 
+// Comme writeErrorMessage, mais pour un 409 (conflit) on affiche la raison donnée par le backend
+export async function readWriteError(response: Response, defaultMessage: string): Promise<string> {
+    if (response.status === 409) {
+        const problem = (await response.json()) as { detail: string };
+        return problem.detail;
+    }
+    return writeErrorMessage(response, defaultMessage);
+}
+
 // Le message à afficher quand une modification est refusée.
 // 401 = le backend ne nous reconnaît plus (session expirée, ou serveur redémarré).
 export function writeErrorMessage(response: Response, defaultMessage: string): string {
