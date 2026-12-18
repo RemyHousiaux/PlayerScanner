@@ -112,7 +112,11 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                         </button>
                     </div>
 
-                    <p className="match-count">Titulaires placés : {placedPlayers.length} sur 11 (4-4-2)</p>
+                    {team.ghost ? (
+                        <p>Cette équipe n'utilise pas PlayerScanner : sa composition n'est pas renseignée.</p>
+                    ) : (
+                        <p className="match-count">Titulaires placés : {placedPlayers.length} sur 11 (4-4-2)</p>
+                    )}
                     {canEdit && <p>Clique sur un rond pour placer un joueur.</p>}
                     {otherPlayers.length > 0 && (
                         <p>
