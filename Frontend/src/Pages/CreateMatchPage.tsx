@@ -18,9 +18,11 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
     const [opponentTeams, setOpponentTeams] = useState<Team[] | null>(null);
     const [searching, setSearching] = useState(false);
     const [searchError, setSearchError] = useState("");
+    const [missingClub, setMissingClub] = useState(""); // le nom cherché, s'il n'existe pas dans PlayerScanner
 
     // Le match lui-même
     const [awayTeamId, setAwayTeamId] = useState("");   // "" = aucune équipe choisie
+    const [ghostName, setGhostName] = useState<string | null>(null); // null = l'adversaire est une équipe de PlayerScanner
     const [matchDate, setMatchDate] = useState("");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -31,6 +33,8 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
         if (name === "") return;
 
         setSearchError("");
+        setMissingClub("");
+        setGhostName(null);
         setSearching(true);
         setOpponentClub(null);
         setOpponentTeams(null);
@@ -38,9 +42,12 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
 
         try {
             const clubResponse = await fetch(`/api/clubs/search/${encodeURIComponent(name)}`);
-            if (!clubResponse.ok) {
-                setSearchError(`Impossible de trouver « ${name} ». Vérifie le nom exact du club.`);
+            if (clubResponse.status === 404) {
+                setMissingClub(name);
                 return;
+            }
+            if (!clubResponse.ok) {
+                throw new Error(`Erreur ${clubResponse.status}`);
             }
             const club = (await clubResponse.json()) as ClubSummary;
 
@@ -58,6 +65,12 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
         } finally {
             setSearching(false);
         }
+    }
+
+    // L'adversaire n'est pas dans PlayerScanner : on passe au nom libre (pré-rempli, mais modifiable)
+    function chooseGhostOpponent(name: string) {
+        setAwayTeamId("");
+        setGhostName(name);
     }
 
     // Entrée dans le champ du club = lancer la recherche (et pas créer le match)
@@ -82,11 +95,10 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
             const response = await fetchWithCsrf("/api/matches", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    homeTeamId: team.id,
-                    awayTeamId: Number(awayTeamId),
-                    matchDate,
-                }),
+                // On envoie soit l'équipe choisie, soit le nom de l'adversaire : jamais les deux
+                body: JSON.stringify(ghostName !== null
+                    ? { homeTeamId: team.id, opponentName: ghostName.trim(), matchDate }
+                    : { homeTeamId: team.id, awayTeamId: Number(awayTeamId), matchDate }),
             });
 
             if (!response.ok) {
@@ -139,11 +151,20 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
                     </label>
                     {searchError && <p className="message-error" role="alert">{searchError}</p>}
 
-                    {opponentTeams !== null && opponentTeams.length === 0 && (
+                    {missingClub && ghostName === null && (
+                        <div className="club-missing">
+                            <p>Aucun club « {missingClub} » sur PlayerScanner. Vérifie l'orthographe, ou joue contre lui quand même.</p>
+                            <button type="button" className="button-quiet" onClick={() => chooseGhostOpponent(missingClub)}>
+                                Jouer contre « {missingClub} »
+                            </button>
+                        </div>
+                    )}
+
+                    {ghostName === null && opponentTeams !== null && opponentTeams.length === 0 && (
                         <p>{opponentClub?.name} n'a pas d'autre équipe disponible.</p>
                     )}
 
-                    {opponentTeams !== null && opponentTeams.length > 0 && (
+                    {ghostName === null && opponentTeams !== null && opponentTeams.length > 0 && (
                         <label>
                             Équipe adverse ({opponentClub?.name})
                             <select required value={awayTeamId} onChange={(event) => setAwayTeamId(event.target.value)}>
@@ -153,6 +174,31 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
                                 ))}
                             </select>
                         </label>
+                    )}
+
+                    {ghostName === null && opponentClub !== null && (
+                        <button type="button" className="button-quiet" onClick={() => chooseGhostOpponent(opponentClub.name)}>
+                            Mon adversaire n'est pas dans la liste
+                        </button>
+                    )}
+
+                    {ghostName !== null && (
+                        <>
+                            <label>
+                                Nom de l'adversaire
+                                <input
+                                    required
+                                    maxLength={100}
+                                    aria-describedby="ghost-hint"
+                                    value={ghostName}
+                                    onChange={(event) => setGhostName(event.target.value)}
+                                />
+                            </label>
+                            <p id="ghost-hint" className="form-hint">
+                                Il n'utilise pas PlayerScanner : sa composition restera vide.{" "}
+                                <button type="button" className="button-quiet" onClick={() => setGhostName(null)}>Annuler</button>
+                            </p>
+                        </>
                     )}
 
                     <label>
@@ -165,7 +211,7 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
                         />
                     </label>
 
-                    <button type="submit" disabled={saving || awayTeamId === ""}>
+                    <button type="submit" disabled={saving || (ghostName === null && awayTeamId === "")}>
                         {saving ? "Création…" : "Créer le match"}
                     </button>
                     {error && <p className="message-error" role="alert">{error}</p>}

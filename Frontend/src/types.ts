@@ -62,10 +62,17 @@ export interface CreatePlayerRequest {
     position: string | null; // nom de l'enum PositionOnField, ex. "MILIEU"
 }
 
+// Même forme que le record Java MatchTeam
+export interface MatchTeam {
+    id: number;
+    name: string;
+    ghost: boolean; // adversaire hors PlayerScanner : sa composition reste vide
+}
+
 export interface Match {
     id: number;
-    homeTeam: Team;
-    awayTeam: Team;
+    homeTeam: MatchTeam;
+    awayTeam: MatchTeam;
     players: PlayerInMatch[];
     matchDate: string;
     status: MatchStatus;

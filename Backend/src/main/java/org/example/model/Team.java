@@ -18,13 +18,15 @@ public class Team {
     @Column(nullable = false, length = 100)
     private String name;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "club_id", nullable = false)
+    // null pour une équipe fantôme (adversaire hors PlayerScanner)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "club_id")
     private Club club;
 
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "coach_id", nullable = false)
+    // null si personne n'entraîne l'équipe dans PlayerScanner
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "coach_id")
     private User coach;
 
     @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -39,6 +41,15 @@ public class Team {
         this.name = name;
         this.club = club;
         this.coach = coach;
+    }
+
+    // Un adversaire qui n'utilise pas PlayerScanner : seulement un nom, sans club ni coach
+    public static Team ghost(String name) {
+        return new Team(name, null, null);
+    }
+
+    public boolean isGhost() {
+        return club == null;
     }
 
     public boolean isCoachedBy(Long userId) {
