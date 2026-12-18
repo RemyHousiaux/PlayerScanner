@@ -1,6 +1,7 @@
 package org.example.Service;
 
 import jakarta.transaction.Transactional;
+import org.example.Exception.ConflictException;
 import org.example.Exception.NotFoundException;
 import org.example.dto.Club.ClubSummary;
 import org.example.model.Club;
@@ -28,6 +29,16 @@ public class ClubService {
     public ClubSummary getClubById(Long id){
         Club club = clubRepository.findById(id).orElseThrow(() -> new NotFoundException("Club not found : " + id));
         return new ClubSummary(club.getId(),club.getName());
+    }
+
+    @Transactional
+    public ClubSummary createClub(String rawName){
+        String name = rawName.strip(); // "  FC Namur " devient "FC Namur"
+        if (clubRepository.existsByNameIgnoreCase(name)) {
+            throw new ConflictException("Le club « " + name + " » existe déjà : cherche-le depuis l'accueil.");
+        }
+        Club saved = clubRepository.save(new Club(name));
+        return new ClubSummary(saved.getId(), saved.getName());
     }
 
 }

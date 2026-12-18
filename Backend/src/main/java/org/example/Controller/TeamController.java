@@ -28,6 +28,11 @@ public class TeamController {
         return ResponseEntity.ok(teamService.getTeamList(clubId));
     }
 
+    @PostMapping("/{clubId}/teams")
+    public ResponseEntity<TeamName> createTeam(@PathVariable Long clubId, @Valid @RequestBody CreateTeamRequest request, @AuthenticationPrincipal AppUserDetails user){
+        return ResponseEntity.status(HttpStatus.CREATED).body(teamService.createTeam(clubId, request, user.getId()));
+    }
+
     @GetMapping("/team/{teamId}/matches")
     public ResponseEntity<List<TeamMatch>> getListOfMatches( @PathVariable Long teamId){
         return ResponseEntity.ok(teamService.getTeamMatches(teamId));
