@@ -447,6 +447,47 @@
   color: var(--text);
 }
 
+/* Domicile ou extérieur : deux boutons radio côte à côte */
+.match-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.match-side legend {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.match-form .match-side-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+/* :has(:checked) = l'option dont le bouton radio est coché */
+.match-form .match-side-option:has(:checked) {
+  border-color: var(--accent);
+}
+
+.match-side-option input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .match-form-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

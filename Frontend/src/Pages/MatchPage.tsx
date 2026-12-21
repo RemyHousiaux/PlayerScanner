@@ -36,8 +36,16 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                 }
                 return response.json();
             })
-            .then((data: Match) => setMatch(data))
+            .then((data: Match) => {
+                setMatch(data);
+                // Un coach qui joue à l'extérieur voit d'abord sa propre équipe
+                if (!coachedTeamIds.includes(data.homeTeam.id) && coachedTeamIds.includes(data.awayTeam.id)) {
+                    setSide("away");
+                }
+            })
             .catch(() => setError("Le match n'a pas pu être chargé."));
+        // coachedTeamIds n'est lu qu'au chargement : changer de compte ne recharge pas le match
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [matchId]);
 
     if (!match) {

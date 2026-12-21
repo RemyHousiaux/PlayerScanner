@@ -7,7 +7,7 @@ import "./Pages.css";
 
 type CreateMatchPageProps = {
     accountMenu: ReactNode; // les boutons de connexion, fournis par App
-    team: Team;                             // l'équipe de la page : elle joue à domicile
+    team: Team;                             // l'équipe du coach, celle de la page
     onCancel: () => void;
     onCreated: (matchId: number) => void;
 };
@@ -22,7 +22,8 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
     const [missingClub, setMissingClub] = useState(""); // le nom cherché, s'il n'existe pas dans PlayerScanner
 
     // Le match lui-même
-    const [awayTeamId, setAwayTeamId] = useState("");   // "" = aucune équipe choisie
+    const [atHome, setAtHome] = useState(true);
+    const [opponentTeamId, setOpponentTeamId] = useState("");   // "" = aucune équipe choisie
     const [ghostName, setGhostName] = useState<string | null>(null); // null = l'adversaire est une équipe de PlayerScanner
     const [matchDate, setMatchDate] = useState("");
     const [saving, setSaving] = useState(false);
@@ -39,7 +40,7 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
         setSearching(true);
         setOpponentClub(null);
         setOpponentTeams(null);
-        setAwayTeamId("");
+        setOpponentTeamId("");
 
         try {
             const clubResponse = await fetch(`/api/clubs/search/${encodeURIComponent(name)}`);
@@ -70,7 +71,7 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
 
     // L'adversaire n'est pas dans PlayerScanner : on passe au nom libre (pré-rempli, mais modifiable)
     function chooseGhostOpponent(name: string) {
-        setAwayTeamId("");
+        setOpponentTeamId("");
         setGhostName(name);
     }
 
@@ -97,9 +98,14 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 // On envoie soit l'équipe choisie, soit le nom de l'adversaire : jamais les deux
-                body: JSON.stringify(ghostName !== null
-                    ? { homeTeamId: team.id, opponentName: ghostName.trim(), matchDate }
-                    : { homeTeamId: team.id, awayTeamId: Number(awayTeamId), matchDate }),
+                body: JSON.stringify({
+                    teamId: team.id,
+                    atHome,
+                    ...(ghostName !== null
+                        ? { opponentName: ghostName.trim() }
+                        : { opponentTeamId: Number(opponentTeamId) }),
+                    matchDate,
+                }),
             });
 
             if (!response.ok) {
@@ -123,10 +129,23 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
             <main className="create-match">
                 <h1 className="page-title">Nouveau match</h1>
                 <p className="create-match-home">
-                    À domicile : <strong>{team.name}</strong>
+                    Ton équipe : <strong>{team.name}</strong>
                 </p>
 
                 <form className="match-form" noValidate onSubmit={handleSubmit}>
+                    {/* fieldset + legend : le titre commun aux deux boutons radio, lu par les lecteurs d'écran */}
+                    <fieldset className="match-side">
+                        <legend>Ton équipe joue</legend>
+                        <label className="match-side-option">
+                            <input type="radio" name="side" checked={atHome} onChange={() => setAtHome(true)} />
+                            À domicile
+                        </label>
+                        <label className="match-side-option">
+                            <input type="radio" name="side" checked={!atHome} onChange={() => setAtHome(false)} />
+                            À l'extérieur
+                        </label>
+                    </fieldset>
+
                     <label>
                         Club adverse
                         <span className="match-form-row">
@@ -160,7 +179,7 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
                     {ghostName === null && opponentTeams !== null && opponentTeams.length > 0 && (
                         <label>
                             Équipe adverse ({opponentClub?.name})
-                            <select required value={awayTeamId} onChange={(event) => setAwayTeamId(event.target.value)}>
+                            <select required value={opponentTeamId} onChange={(event) => setOpponentTeamId(event.target.value)}>
                                 <option value="">Choisir une équipe</option>
                                 {opponentTeams.map((opponent) => (
                                     <option key={opponent.id} value={opponent.id}>{opponent.name}</option>
@@ -204,7 +223,7 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
                         />
                     </label>
 
-                    <button type="submit" disabled={saving || (ghostName === null && awayTeamId === "")}>
+                    <button type="submit" disabled={saving || (ghostName === null && opponentTeamId === "")}>
                         {saving ? "Création…" : "Créer le match"}
                     </button>
                     {error && <p className="message-error" role="alert">{error}</p>}
