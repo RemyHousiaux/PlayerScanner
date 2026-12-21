@@ -3,6 +3,7 @@ import Pitch from "../Pitch";
 import PlayerPicker from "../PlayerPicker";
 import { fetchWithCsrf, writeErrorMessage } from "../api";
 import type { Match, MatchStatus } from "../types";
+import PageHeader from "../PageHeader";
 import "./Pages.css";
 import "./MatchPage.css";
 
@@ -42,13 +43,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
     if (!match) {
         return (
             <div className="page">
-                <header className="page-header">
-                    <span className="brand">PlayerScanner</span>
-                    <div className="header-actions">
-                        <button type="button" className="button-quiet" onClick={onBack}>Retour</button>
-                        {accountMenu}
-                    </div>
-                </header>
+                <PageHeader backLabel="Retour" onBack={onBack} accountMenu={accountMenu} />
                 {error ? <p className="message-error" role="alert">{error}</p> : <p>Chargement du match…</p>}
             </div>
         );
@@ -86,13 +81,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
 
     return (
         <div className="page">
-            <header className="page-header">
-                <span className="brand">PlayerScanner</span>
-                <div className="header-actions">
-                    <button type="button" className="button-quiet" onClick={onBack}>Retour</button>
-                    {accountMenu}
-                </div>
-            </header>
+            <PageHeader backLabel="Retour" onBack={onBack} accountMenu={accountMenu} />
 
             <main className="match">
                 <div className="match-info">

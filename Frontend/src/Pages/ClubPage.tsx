@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import { fetchWithCsrf, readWriteError } from "../api";
 import type { ClubSummary, Team } from "../types";
 import { findFormError } from "../formValidation";
+import PageHeader from "../PageHeader";
 import "./Pages.css";
 
 type ClubPageProps = {
@@ -63,15 +64,7 @@ function ClubPage({ accountMenu, isLoggedIn, club, onBack, onTeamSelected, onTea
 
     return (
         <div className="page">
-            <header className="page-header">
-                <span className="brand">PlayerScanner</span>
-                <div className="header-actions">
-                    <button type="button" className="button-quiet" onClick={onBack}>
-                        Retour à l'accueil
-                    </button>
-                    {accountMenu}
-                </div>
-            </header>
+            <PageHeader backLabel="Retour à l'accueil" onBack={onBack} accountMenu={accountMenu} />
 
             <main className="club">
                 <h1 className="page-title">{club.name}</h1>

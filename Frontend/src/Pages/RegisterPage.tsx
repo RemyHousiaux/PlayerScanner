@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { login, register } from "../api";
 import type { CurrentUser } from "../types";
 import { findFormError } from "../formValidation";
+import PageHeader from "../PageHeader";
 import "./Pages.css";
 
 type RegisterPageProps = {
@@ -55,10 +56,7 @@ function RegisterPage({ onCancel, onLoginClick, onRegistered }: RegisterPageProp
     // Ici elles aident l'utilisateur ; celles du backend protègent les données.
     return (
         <div className="page">
-            <header className="page-header">
-                <span className="brand">PlayerScanner</span>
-                <button type="button" className="button-quiet" onClick={onCancel}>Retour</button>
-            </header>
+            <PageHeader backLabel="Retour" onBack={onCancel} />
 
             <main className="login">
                 <h1 className="page-title">Inscription coach</h1>

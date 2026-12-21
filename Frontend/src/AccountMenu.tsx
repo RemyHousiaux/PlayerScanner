@@ -8,7 +8,7 @@ type AccountMenuProps = {
     onLoggedOut: () => void;
 };
 
-// Dans l'en-tête de chaque page : « Connexion coach », ou le nom du coach et « Se déconnecter »
+// À droite de l'en-tête : « Connexion coach », ou un seul bloc avec le coach et « Se déconnecter »
 function AccountMenu({ user, onLoginClick, onLoggedOut }: AccountMenuProps) {
     const [error, setError] = useState("");
 
@@ -29,8 +29,12 @@ function AccountMenu({ user, onLoginClick, onLoggedOut }: AccountMenuProps) {
     return (
         <>
             {error && <span className="account-error" role="alert">{error}</span>}
-            <span>{user.username}</span>
-            <button type="button" className="button-quiet" onClick={() => void handleLogout()}>Se déconnecter</button>
+            <div className="account">
+                {/* aria-hidden : l'initiale est décorative, le nom complet est lu juste après */}
+                <span className="account-avatar" aria-hidden="true">{user.username.charAt(0).toUpperCase()}</span>
+                <span className="account-name" title={user.username}>{user.username}</span>
+                <button type="button" className="account-logout" onClick={() => void handleLogout()}>Se déconnecter</button>
+            </div>
         </>
     );
 }
