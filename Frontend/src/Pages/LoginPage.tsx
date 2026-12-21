@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { login } from "../api";
 import type { CurrentUser } from "../types";
 import { findFormError } from "../formValidation";
+import PageHeader from "../PageHeader";
 import "./Pages.css";
 
 type LoginPageProps = {
@@ -43,10 +44,7 @@ function LoginPage({ onCancel, onRegisterClick, onLoggedIn }: LoginPageProps) {
 
     return (
         <div className="page">
-            <header className="page-header">
-                <span className="brand">PlayerScanner</span>
-                <button type="button" className="button-quiet" onClick={onCancel}>Retour</button>
-            </header>
+            <PageHeader backLabel="Retour" onBack={onCancel} />
 
             <main className="login">
                 <h1 className="page-title">Connexion coach</h1>

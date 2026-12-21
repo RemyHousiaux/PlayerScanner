@@ -1,6 +1,7 @@
 import { fetchWithCsrf, writeErrorMessage } from "../api";
 import type {CreatePlayerRequest, Team, TeamMatch, TeamPlayer} from "../types";
 import { findFormError } from "../formValidation";
+import PageHeader from "../PageHeader";
 import "./Pages.css";
 import {useEffect, useState, type ReactNode, type SubmitEvent} from "react";
 
@@ -110,13 +111,7 @@ function TeamPage({ accountMenu, team, canEdit, onBack, onMatchSelected, onCreat
 
     return (
         <div className="page">
-            <header className="page-header">
-                <span className="brand">PlayerScanner</span>
-                <div className="header-actions">
-                    <button type="button" className="button-quiet" onClick={onBack}>Retour au club</button>
-                    {accountMenu}
-                </div>
-            </header>
+            <PageHeader backLabel="Retour au club" onBack={onBack} accountMenu={accountMenu} />
             <main className="team">
                 <h1 className="page-title team-title">{team.name}</h1>
 

@@ -36,12 +36,81 @@
   padding: 20px 0;
 }
 
-/* Bouton de retour et compte, à droite de l'en-tête */
-.header-actions {
+/* À gauche : le nom du site et le retour. À droite : le compte. */
+.header-nav,
+.header-account {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 4px 16px;
+}
+
+/* margin-left: auto pousse le compte à droite, même quand il passe à la ligne (téléphone) */
+.header-account {
+  margin-left: auto;
+}
+
+/* Le retour est un lien discret : ce n'est pas une action importante */
+.page .button-back {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.page .button-back:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* Le compte : initiale, nom et déconnexion réunis dans un seul bloc */
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-left: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+
+.account-avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.account-name {
+  max-width: 16ch;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis; /* un nom trop long finit par « … » */
+  white-space: nowrap;
+}
+
+.page .account-logout {
+  align-self: stretch;
+  min-height: 0;
+  padding: 0 16px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0 999px 999px 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.page .account-logout:hover {
+  color: var(--text);
 }
 
 .account-error {
@@ -409,6 +478,11 @@
 }
 
 @media (max-width: 420px) {
+  /* Sur téléphone, l'initiale suffit : le nom prendrait toute la largeur */
+  .account-name {
+    display: none;
+  }
+
   .search-row {
     flex-direction: column;
   }

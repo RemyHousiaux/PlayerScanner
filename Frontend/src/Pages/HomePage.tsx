@@ -3,6 +3,7 @@ import PitchScan from "../PitchScan";
 import { fetchWithCsrf, readWriteError } from "../api";
 import type { ClubSummary } from "../types";
 import { findFormError } from "../formValidation";
+import PageHeader from "../PageHeader";
 import "./Pages.css";
 
 type HomePageProps = {
@@ -72,12 +73,7 @@ function HomePage({ accountMenu, isLoggedIn, onClubFound }: HomePageProps) {
 
     return (
         <div className="page">
-            <header className="page-header">
-                <span className="brand">PlayerScanner</span>
-                <div className="header-actions">
-                    {accountMenu}
-                </div>
-            </header>
+            <PageHeader accountMenu={accountMenu} />
 
             <main className="home">
                 <div className="home-content">

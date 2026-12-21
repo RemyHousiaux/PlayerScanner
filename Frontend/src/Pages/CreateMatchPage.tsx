@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent, type ReactNode, type SubmitEvent } from "
 import { fetchWithCsrf, writeErrorMessage } from "../api";
 import type { ClubSummary, Team } from "../types";
 import { findFormError } from "../formValidation";
+import PageHeader from "../PageHeader";
 import "./Pages.css";
 
 type CreateMatchPageProps = {
@@ -117,15 +118,7 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
 
     return (
         <div className="page">
-            <header className="page-header">
-                <span className="brand">PlayerScanner</span>
-                <div className="header-actions">
-                    <button type="button" className="button-quiet" onClick={onCancel}>
-                        Retour à l'équipe
-                    </button>
-                    {accountMenu}
-                </div>
-            </header>
+            <PageHeader backLabel="Retour à l'équipe" onBack={onCancel} accountMenu={accountMenu} />
 
             <main className="create-match">
                 <h1 className="page-title">Nouveau match</h1>
