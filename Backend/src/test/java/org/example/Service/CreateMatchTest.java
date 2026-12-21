@@ -50,50 +50,76 @@ class CreateMatchTest {
         return team;
     }
 
-    @Test
-    void createMatch_userCoachesNeitherTeam_throwsForbidden() {
-        // 1. Préparer : deux équipes entraînées par l'utilisateur 1
-        when(teamRepository.findById(1L)).thenReturn(Optional.of(teamCoachedByUser1()));
-        when(teamRepository.findById(2L)).thenReturn(Optional.of(teamCoachedByUser1()));
+    // save() renvoie ce qu'on lui donne, comme le ferait la base ; on récupère ensuite le match enregistré
+    private Match savedMatch() {
+        ArgumentCaptor<Match> match = ArgumentCaptor.forClass(Match.class);
+        verify(matchRepository).save(match.capture());
+        return match.getValue();
+    }
 
-        CreateMatchRequest request = new CreateMatchRequest(1L, 2L, null, date);
+    @Test
+    void createMatch_userIsNotTheTeamCoach_throwsForbidden() {
+        when(teamRepository.findById(1L)).thenReturn(Optional.of(teamCoachedByUser1()));
 
         ForbiddenException e = assertThrows(ForbiddenException.class,
-                () -> matchService.createMatch(request, 2L));
+                () -> matchService.createMatch(new CreateMatchRequest(1L, true, 2L, null, date), 2L));
 
-        assertEquals("Vous n'êtes le coach d'aucune de ces deux équipes", e.getMessage());
+        assertEquals("Vous n'êtes pas le coach de cette équipe", e.getMessage());
         verify(matchRepository, never()).save(any());
     }
 
     @Test
+    void createMatch_atHome_putsTheCoachTeamAtHome() {
+        Team myTeam = teamCoachedByUser1();
+        Team opponent = new Team();
+        when(teamRepository.findById(1L)).thenReturn(Optional.of(myTeam));
+        when(teamRepository.findById(2L)).thenReturn(Optional.of(opponent));
+        when(matchRepository.save(any(Match.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        matchService.createMatch(new CreateMatchRequest(1L, true, 2L, null, date), 1L);
+
+        assertSame(myTeam, savedMatch().getHomeTeam());
+        assertSame(opponent, savedMatch().getAwayTeam());
+    }
+
+    @Test
+    void createMatch_away_putsTheCoachTeamAway() {
+        Team myTeam = teamCoachedByUser1();
+        Team opponent = new Team();
+        when(teamRepository.findById(1L)).thenReturn(Optional.of(myTeam));
+        when(teamRepository.findById(2L)).thenReturn(Optional.of(opponent));
+        when(matchRepository.save(any(Match.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        matchService.createMatch(new CreateMatchRequest(1L, false, 2L, null, date), 1L);
+
+        assertSame(opponent, savedMatch().getHomeTeam());
+        assertSame(myTeam, savedMatch().getAwayTeam());
+    }
+
+    @Test
     void createMatch_opponentName_createsGhostTeamWithoutClubOrCoach() {
-        // 1. Préparer : save() renvoie ce qu'on lui donne, comme le ferait la base
         when(teamRepository.findById(1L)).thenReturn(Optional.of(teamCoachedByUser1()));
         when(teamRepository.save(any(Team.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(matchRepository.save(any(Match.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        // 2. Agir : l'adversaire n'existe pas dans PlayerScanner
-        matchService.createMatch(new CreateMatchRequest(1L, null, " FC Inconnu ", date), 1L);
+        // L'adversaire n'existe pas dans PlayerScanner, et c'est lui qui reçoit
+        matchService.createMatch(new CreateMatchRequest(1L, false, null, " FC Inconnu ", date), 1L);
 
-        // 3. Vérifier : une équipe fantôme est créée, et c'est elle l'adversaire du match
         ArgumentCaptor<Team> ghost = ArgumentCaptor.forClass(Team.class);
         verify(teamRepository).save(ghost.capture());
         assertEquals("FC Inconnu", ghost.getValue().getName());
         assertNull(ghost.getValue().getClub());
         assertNull(ghost.getValue().getCoach());
         assertTrue(ghost.getValue().isGhost());
-
-        ArgumentCaptor<Match> match = ArgumentCaptor.forClass(Match.class);
-        verify(matchRepository).save(match.capture());
-        assertSame(ghost.getValue(), match.getValue().getAwayTeam());
+        assertSame(ghost.getValue(), savedMatch().getHomeTeam());
     }
 
     @Test
-    void createMatch_opponentNameButNotHomeCoach_throwsForbidden() {
+    void createMatch_opponentNameButNotTheCoach_createsNoGhost() {
         when(teamRepository.findById(1L)).thenReturn(Optional.of(teamCoachedByUser1()));
 
         assertThrows(ForbiddenException.class,
-                () -> matchService.createMatch(new CreateMatchRequest(1L, null, "FC Inconnu", date), 2L));
+                () -> matchService.createMatch(new CreateMatchRequest(1L, true, null, "FC Inconnu", date), 2L));
 
         // Aucune équipe fantôme ne doit être créée pour rien
         verify(teamRepository, never()).save(any());
@@ -101,14 +127,24 @@ class CreateMatchTest {
     }
 
     @Test
+    void createMatch_againstItself_throwsBadRequest() {
+        when(teamRepository.findById(1L)).thenReturn(Optional.of(teamCoachedByUser1()));
+
+        assertThrows(BadRequestException.class,
+                () -> matchService.createMatch(new CreateMatchRequest(1L, true, 1L, null, date), 1L));
+
+        verify(matchRepository, never()).save(any());
+    }
+
+    @Test
     void createMatch_bothOpponentTeamAndName_throwsBadRequest() {
         assertThrows(BadRequestException.class,
-                () -> matchService.createMatch(new CreateMatchRequest(1L, 2L, "FC Inconnu", date), 1L));
+                () -> matchService.createMatch(new CreateMatchRequest(1L, true, 2L, "FC Inconnu", date), 1L));
     }
 
     @Test
     void createMatch_noOpponent_throwsBadRequest() {
         assertThrows(BadRequestException.class,
-                () -> matchService.createMatch(new CreateMatchRequest(1L, null, "   ", date), 1L));
+                () -> matchService.createMatch(new CreateMatchRequest(1L, true, null, "   ", date), 1L));
     }
 }

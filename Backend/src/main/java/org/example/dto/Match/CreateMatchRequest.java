@@ -5,12 +5,15 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 
-// L'adversaire est donné d'une seule des deux façons :
-// - awayTeamId : une équipe qui existe dans PlayerScanner
-// - opponentName : le nom d'un adversaire hors PlayerScanner (une équipe fantôme sera créée)
+// Le match vu par le coach qui le crée :
+// - teamId : son équipe ; atHome : vrai s'il joue à domicile
+// - l'adversaire, donné d'une seule des deux façons :
+//     opponentTeamId : une équipe qui existe dans PlayerScanner
+//     opponentName : le nom d'un adversaire hors PlayerScanner (une équipe fantôme sera créée)
 public record CreateMatchRequest(
-        @NotNull Long homeTeamId,
-        Long awayTeamId,
+        @NotNull Long teamId,
+        @NotNull Boolean atHome,
+        Long opponentTeamId,
         @Size(max = 100) String opponentName,
         @NotNull LocalDateTime matchDate
 ) {

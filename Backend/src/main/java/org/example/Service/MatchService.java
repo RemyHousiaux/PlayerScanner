@@ -43,32 +43,33 @@ public class MatchService {
     @Transactional
     public CreateMatchResponse createMatch(CreateMatchRequest request, Long userId) {
         // L'adversaire est soit une équipe de PlayerScanner, soit un simple nom : exactement l'un des deux
-        boolean hasAwayTeam = request.awayTeamId() != null;
+        boolean hasOpponentTeam = request.opponentTeamId() != null;
         boolean hasOpponentName = request.opponentName() != null && !request.opponentName().isBlank();
-        if (hasAwayTeam == hasOpponentName) {
+        if (hasOpponentTeam == hasOpponentName) {
             throw new BadRequestException("Choisis une équipe adverse ou donne le nom de l'adversaire, mais pas les deux");
         }
 
-        Team homeTeam = teamRepository.findById(request.homeTeamId()).orElseThrow(() -> new NotFoundException("Équipe domicile introuvable avec l'id : " + request.homeTeamId()));
-
-        Team awayTeam;
-        if (hasAwayTeam) {
-            awayTeam = teamRepository.findById(request.awayTeamId()).orElseThrow(() -> new NotFoundException("Équipe extérieure introuvable avec l'id : " + request.awayTeamId()));
-            if (!homeTeam.isCoachedBy(userId) && !awayTeam.isCoachedBy(userId)){
-                throw new ForbiddenException("Vous n'êtes le coach d'aucune de ces deux équipes");
-            }
-        } else {
-            // L'équipe fantôme n'a pas de coach : seul celui de l'équipe à domicile peut créer ce match.
-            // On vérifie avant de l'enregistrer, pour ne pas créer d'équipe fantôme pour rien.
-            if (!homeTeam.isCoachedBy(userId)) {
-                throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
-            }
-            awayTeam = teamRepository.save(Team.ghost(request.opponentName().strip()));
+        // Seul le coach de l'équipe peut créer son match. On le vérifie avant tout enregistrement,
+        // pour ne pas créer d'équipe fantôme pour rien.
+        Team team = teamRepository.findById(request.teamId()).orElseThrow(() -> new NotFoundException("Équipe introuvable avec l'id : " + request.teamId()));
+        if (!team.isCoachedBy(userId)) {
+            throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
         }
 
+        Team opponent;
+        if (hasOpponentTeam) {
+            if (request.opponentTeamId().equals(request.teamId())) {
+                throw new BadRequestException("Une équipe ne peut pas jouer contre elle-même");
+            }
+            opponent = teamRepository.findById(request.opponentTeamId()).orElseThrow(() -> new NotFoundException("Équipe adverse introuvable avec l'id : " + request.opponentTeamId()));
+        } else {
+            opponent = teamRepository.save(Team.ghost(request.opponentName().strip()));
+        }
+
+        // atHome décide de quel côté va chaque équipe
         Match match = new Match();
-        match.setHomeTeam(homeTeam);
-        match.setAwayTeam(awayTeam);
+        match.setHomeTeam(request.atHome() ? team : opponent);
+        match.setAwayTeam(request.atHome() ? opponent : team);
         match.setMatchDate(request.matchDate());
         Match saved = matchRepository.save(match);
 
