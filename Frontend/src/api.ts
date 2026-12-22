@@ -1,6 +1,7 @@
-import type { CurrentUser, RegisterRequest } from "./types";
+import type { ClubSummary, CreateMatchRequest, CurrentUser, RegisterRequest, Team } from "./types";
 
-// Les appels au backend liés à la connexion, et les requêtes qui modifient des données.
+// Les appels au backend : connexion, recherche de clubs, création de match,
+// et l'outil pour les requêtes qui modifient des données.
 // Le cookie de session est envoyé automatiquement par le navigateur : rien à faire pour lui.
 
 // Spring dépose un jeton CSRF dans le cookie XSRF-TOKEN. Seul notre site peut le lire.
@@ -76,6 +77,40 @@ export async function logout(): Promise<void> {
     if (!response.ok) {
         throw new Error(`Erreur ${response.status}`);
     }
+}
+
+// Cherche un club par son nom. Renvoie null s'il n'existe pas dans PlayerScanner.
+export async function searchClub(name: string): Promise<ClubSummary | null> {
+    // encodeURIComponent : un nom avec des espaces ou des accents reste une adresse valide
+    const response = await fetch(`/api/clubs/search/${encodeURIComponent(name)}`);
+    if (response.status === 404) return null;
+    if (!response.ok) {
+        throw new Error(`Erreur ${response.status}`);
+    }
+    return (await response.json()) as ClubSummary;
+}
+
+// Les équipes d'un club
+export async function fetchClubTeams(clubId: number): Promise<Team[]> {
+    const response = await fetch(`/api/clubs/${clubId}/teams`);
+    if (!response.ok) {
+        throw new Error(`Erreur ${response.status}`);
+    }
+    return (await response.json()) as Team[];
+}
+
+// Crée un match. Renvoie l'id du match créé, ou le message à afficher si le backend refuse.
+export async function createMatch(request: CreateMatchRequest): Promise<{ matchId: number } | { error: string }> {
+    const response = await fetchWithCsrf("/api/matches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+    });
+    if (!response.ok) {
+        return { error: writeErrorMessage(response, "Le match n'a pas pu être créé. Vérifie les informations et réessaie.") };
+    }
+    const createdMatch = (await response.json()) as { id: number };
+    return { matchId: createdMatch.id };
 }
 
 // Comme writeErrorMessage, mais pour un 409 (conflit) on affiche la raison donnée par le backend

@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent, type ReactNode, type SubmitEvent } from "react";
-import { fetchWithCsrf, writeErrorMessage } from "../api";
+import { createMatch, fetchClubTeams, searchClub } from "../api";
 import type { ClubSummary, Team } from "../types";
 import { findFormError } from "../formValidation";
 import PageHeader from "../PageHeader";
@@ -43,21 +43,12 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
         setOpponentTeamId("");
 
         try {
-            const clubResponse = await fetch(`/api/clubs/search/${encodeURIComponent(name)}`);
-            if (clubResponse.status === 404) {
+            const club = await searchClub(name);
+            if (club === null) {
                 setMissingClub(name);
                 return;
             }
-            if (!clubResponse.ok) {
-                throw new Error(`Erreur ${clubResponse.status}`);
-            }
-            const club = (await clubResponse.json()) as ClubSummary;
-
-            const teamsResponse = await fetch(`/api/clubs/${club.id}/teams`);
-            if (!teamsResponse.ok) {
-                throw new Error(`Erreur ${teamsResponse.status}`);
-            }
-            const teams = (await teamsResponse.json()) as Team[];
+            const teams = await fetchClubTeams(club.id);
 
             setOpponentClub(club);
             // Une équipe ne peut pas jouer contre elle-même : on la retire de la liste
@@ -94,27 +85,21 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
         setSaving(true);
 
         try {
-            const response = await fetchWithCsrf("/api/matches", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+            const result = await createMatch({
+                teamId: team.id,
+                atHome,
                 // On envoie soit l'équipe choisie, soit le nom de l'adversaire : jamais les deux
-                body: JSON.stringify({
-                    teamId: team.id,
-                    atHome,
-                    ...(ghostName !== null
-                        ? { opponentName: ghostName.trim() }
-                        : { opponentTeamId: Number(opponentTeamId) }),
-                    matchDate,
-                }),
+                ...(ghostName !== null
+                    ? { opponentName: ghostName.trim() }
+                    : { opponentTeamId: Number(opponentTeamId) }),
+                matchDate,
             });
 
-            if (!response.ok) {
-                setError(writeErrorMessage(response, "Le match n'a pas pu être créé. Vérifie les informations et réessaie."));
+            if ("error" in result) {
+                setError(result.error);
                 return;
             }
-
-            const createdMatch = (await response.json()) as { id: number };
-            onCreated(createdMatch.id);
+            onCreated(result.matchId);
         } catch {
             setError("Le serveur ne répond pas. Réessaie dans un instant.");
         } finally {
