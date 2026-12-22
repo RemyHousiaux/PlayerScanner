@@ -20,6 +20,16 @@ export interface RegisterRequest {
     password: string;
 }
 
+// Doit avoir les mêmes noms de champs que le record Java CreateMatchRequest.
+// L'adversaire est donné d'une seule des deux façons : opponentTeamId OU opponentName.
+export interface CreateMatchRequest {
+    teamId: number;          // l'équipe du coach
+    atHome: boolean;         // vrai si elle joue à domicile
+    opponentTeamId?: number; // une équipe de PlayerScanner…
+    opponentName?: string;   // …ou le nom d'un adversaire hors PlayerScanner
+    matchDate: string;       // ex. "2026-12-22T16:30"
+}
+
 export interface ClubSummary {
     id: number;
     name: string;
