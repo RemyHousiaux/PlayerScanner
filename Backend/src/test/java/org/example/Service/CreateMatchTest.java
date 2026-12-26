@@ -2,6 +2,7 @@ package org.example.Service;
 
 import org.example.Exception.BadRequestException;
 import org.example.Exception.ForbiddenException;
+import org.example.Exception.NotFoundException;
 import org.example.dto.Match.CreateMatchRequest;
 import org.example.model.Match;
 import org.example.model.Team;
@@ -65,6 +66,17 @@ class CreateMatchTest {
                 () -> matchService.createMatch(new CreateMatchRequest(1L, true, 2L, null, date), 2L));
 
         assertEquals("Vous n'êtes pas le coach de cette équipe", e.getMessage());
+        verify(matchRepository, never()).save(any());
+    }
+
+    @Test
+    void createMatch_teamDoesNotExist_throwsNotFoundError(){
+        when(teamRepository.findById(2L)).thenReturn(Optional.empty());
+
+        NotFoundException e = assertThrows(NotFoundException.class,
+                () -> matchService.createMatch(new CreateMatchRequest(2L, true, 1L, null, date), 2L));
+
+        assertEquals("Équipe introuvable avec l'id : 2", e.getMessage());
         verify(matchRepository, never()).save(any());
     }
 
