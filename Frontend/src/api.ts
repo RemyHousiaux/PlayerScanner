@@ -124,8 +124,13 @@ export async function readWriteError(response: Response, defaultMessage: string)
 
 // Le message à afficher quand une modification est refusée.
 // 401 = le backend ne nous reconnaît plus (session expirée, ou serveur redémarré).
+// 502, 503, 504 = le backend est éteint ou redémarre : c'est l'intermédiaire (Vite ou Vercel) qui répond à sa place.
 export function writeErrorMessage(response: Response, defaultMessage: string): string {
-    return response.status === 401
-        ? "Ta session a expiré. Déconnecte-toi, puis reconnecte-toi."
-        : defaultMessage;
+    if (response.status === 401) {
+        return "Ta session a expiré. Déconnecte-toi, puis reconnecte-toi.";
+    }
+    if ([502, 503, 504].includes(response.status)) {
+        return "Le serveur ne répond pas. Réessaie dans un instant.";
+    }
+    return defaultMessage;
 }
