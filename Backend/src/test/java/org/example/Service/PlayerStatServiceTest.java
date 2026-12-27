@@ -43,6 +43,14 @@ public class PlayerStatServiceTest {
         return matchPlayer;
     }
 
+    // Une action d'un joueur dont l'équipe est entraînée par l'utilisateur 1
+    private PlayerStat statCoachedByUser1() {
+        PlayerStat stat = new PlayerStat();
+        stat.setPlayer(matchPlayerCoachedByUser1().getPlayer());
+        return stat;
+    }
+
+
     @Test
     void addAction_coach_savesTheAction() {
         MatchPlayer matchPlayer = matchPlayerCoachedByUser1();
@@ -69,6 +77,26 @@ public class PlayerStatServiceTest {
         when(matchPlayerRepository.findFirstByMatchIdAndPlayerId(10L,20L)).thenReturn(Optional.empty());
         assertThrows(NotFoundException.class, () -> playerStatService.addAction(10L, 20L, ActionType.BUT, 1L));
         verify(playerStatRepository, never()).save(any());
+    }
+
+    @Test
+    void deleteAction_coach_deletesTheAction() {
+        PlayerStat stat = statCoachedByUser1();
+        when(playerStatRepository.findById(57L)).thenReturn(Optional.of(stat));
+        playerStatService.deleteAction(57L, 1L);
+        verify(playerStatRepository).delete(stat);
+    }
+    @Test
+    void deleteAction_notTheCoach_throwsForbidden() {
+        when(playerStatRepository.findById(57L)).thenReturn(Optional.of(statCoachedByUser1()));
+        assertThrows(ForbiddenException.class, () -> playerStatService.deleteAction(57L, 2L));
+        verify(playerStatRepository, never()).delete(any());
+    }
+    @Test
+    void deleteAction_statDoesNotExist_throwsNotFound() {
+        when(playerStatRepository.findById(57L)).thenReturn(Optional.empty());
+        assertThrows(NotFoundException.class, () -> playerStatService.deleteAction(57L, 1L));
+        verify(playerStatRepository, never()).delete(any());
     }
 
 }

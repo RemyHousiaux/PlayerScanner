@@ -20,18 +20,18 @@ public class PlayerStatService {
     private final MatchPlayerRepository matchPlayerRepository;
     private final UserRepository userRepository;
 
-    public PlayerStatService(PlayerStatRepository playerStatRepository, MatchPlayerRepository matchPlayerRepository, UserRepository userRepository){
+    public PlayerStatService(PlayerStatRepository playerStatRepository, MatchPlayerRepository matchPlayerRepository, UserRepository userRepository) {
         this.matchPlayerRepository = matchPlayerRepository;
         this.playerStatRepository = playerStatRepository;
         this.userRepository = userRepository;
     }
 
     @Transactional
-    public void addAction(Long matchId, Long playerId, ActionType actionType, Long userId){
+    public void addAction(Long matchId, Long playerId, ActionType actionType, Long userId) {
         MatchPlayer matchPlayer = matchPlayerRepository.findFirstByMatchIdAndPlayerId(matchId, playerId).orElseThrow(() -> new NotFoundException("Ce joueur n'est pas dans la composition de ce match"));
 
         Team team = matchPlayer.getPlayer().getTeam();
-        if (!team.isCoachedBy(userId)){
+        if (!team.isCoachedBy(userId)) {
             throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
         }
         PlayerStat stat = new PlayerStat();
@@ -42,6 +42,15 @@ public class PlayerStatService {
         stat.setPointsImpact(actionType.getPoints());
         stat.setCreatedAt(Instant.now());
         playerStatRepository.save(stat);
+    }
 
+    @Transactional
+    public void deleteAction(Long statId, Long userId) {
+        PlayerStat playerStat = playerStatRepository.findById(statId).orElseThrow(() -> new NotFoundException("Cette action n'existe pas"));
+        Team team = playerStat.getPlayer().getTeam();
+        if (!team.isCoachedBy(userId)) {
+            throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
+        }
+        playerStatRepository.delete(playerStat);
     }
 }
