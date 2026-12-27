@@ -2,5 +2,15 @@ package org.example.dto.Match;
 
 import org.example.Enums.MatchPlayerRole;
 
-public record PlayerInMatch(Long playerId, Long teamId, String firstName, String lastName, MatchPlayerRole role, Integer slot) {
+import java.math.BigDecimal;
+import java.util.List;
+
+public record PlayerInMatch(Long playerId,
+                            Long teamId,
+                            String firstName,
+                            String lastName,
+                            MatchPlayerRole role,
+                            Integer slot,
+                            BigDecimal rating,
+                            List<PlayerAction> actions) {
 }

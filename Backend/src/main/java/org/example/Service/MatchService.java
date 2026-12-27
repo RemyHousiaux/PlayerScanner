@@ -5,21 +5,12 @@ import org.example.Enums.MatchPlayerRole;
 import org.example.Exception.BadRequestException;
 import org.example.Exception.ForbiddenException;
 import org.example.Exception.NotFoundException;
-import org.example.dto.Match.CreateMatchRequest;
-import org.example.dto.Match.CreateMatchResponse;
-import org.example.dto.Match.MatchResponse;
-import org.example.dto.Match.MatchTeam;
-import org.example.dto.Match.PlayerInMatch;
-import org.example.model.Match;
-import org.example.model.MatchPlayer;
-import org.example.model.Player;
-import org.example.model.Team;
-import org.example.repository.MatchPlayerRepository;
-import org.example.repository.MatchRepository;
-import org.example.repository.PlayerRepository;
-import org.example.repository.TeamRepository;
+import org.example.dto.Match.*;
+import org.example.model.*;
+import org.example.repository.*;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -29,14 +20,15 @@ public class MatchService {
     private final MatchPlayerRepository matchPlayerRepository;
     private final TeamRepository teamRepository;
     private final PlayerRepository playerRepository;
+    private final PlayerStatRepository playerStatRepository;
 
 
-
-    public MatchService(MatchRepository matchRepository, MatchPlayerRepository matchPlayerRepository, TeamRepository teamRepository, PlayerRepository playerRepository) {
+    public MatchService(MatchRepository matchRepository, MatchPlayerRepository matchPlayerRepository, TeamRepository teamRepository, PlayerRepository playerRepository, PlayerStatRepository playerStatRepository) {
         this.matchRepository = matchRepository;
         this.matchPlayerRepository = matchPlayerRepository;
         this.teamRepository = teamRepository;
         this.playerRepository = playerRepository;
+        this.playerStatRepository = playerStatRepository;
     }
 
 
@@ -80,8 +72,8 @@ public class MatchService {
     public MatchResponse getMatchById(Long matchId){
         Match match = matchRepository.findMatchWithTeamsById(matchId).orElseThrow(() -> new NotFoundException("Match not found: " + matchId));
 
-        List<PlayerInMatch> players = matchPlayerRepository.findMatchLineUpByMatchId(matchId).stream().map(matchPlayer -> new PlayerInMatch(matchPlayer.getPlayer().getId(),matchPlayer.getPlayer().getTeam().getId(),matchPlayer.getPlayer().getFirstName(),matchPlayer.getPlayer().getLastName(),matchPlayer.getRole(),matchPlayer.getSlot())).toList();
-
+        List<PlayerStat> matchStats = playerStatRepository.findByMatchIdOrderById(matchId);
+        List<PlayerInMatch> players = matchPlayerRepository.findMatchLineUpByMatchId(matchId).stream().map(matchPlayer -> toPlayerInMatch(matchPlayer, matchStats)).toList();
         MatchTeam homeTeam = toMatchTeam(match.getHomeTeam());
         MatchTeam awayTeam = toMatchTeam(match.getAwayTeam());
 
@@ -151,6 +143,18 @@ public class MatchService {
 
     private MatchTeam toMatchTeam(Team team) {
         return new MatchTeam(team.getId(), team.getName(), team.isGhost());
+    }
+
+    private PlayerInMatch toPlayerInMatch(MatchPlayer matchPlayer, List<PlayerStat> matchStats){
+        Player player = matchPlayer.getPlayer();
+
+        // filter garde seulement les éléments qui respectent la condition (l'id du joueur de l'élément stat doit être égal à l'id du joueur donné)
+        List<PlayerStat> playerStats = matchStats.stream().filter(playerStat -> playerStat.getPlayer().getId().equals(player.getId())).toList();
+        BigDecimal rating = RatingCalculator.calculate(playerStats);
+        List<PlayerAction> actions = playerStats.stream().map(playerStat -> new PlayerAction(playerStat.getId(), playerStat.getActionType().getLabel())).toList();
+
+        return new PlayerInMatch(player.getId(),player.getTeam().getId(),player.getFirstName(),player.getLastName(),matchPlayer.getRole(),matchPlayer.getSlot(),rating,actions);
+
     }
 
     private boolean isInSlot(MatchPlayer matchPlayer, Long teamId, int slot) {

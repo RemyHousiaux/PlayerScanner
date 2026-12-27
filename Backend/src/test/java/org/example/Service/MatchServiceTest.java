@@ -4,10 +4,7 @@ import org.example.Enums.MatchPlayerRole;
 import org.example.Exception.BadRequestException;
 import org.example.Exception.ForbiddenException;
 import org.example.model.*;
-import org.example.repository.MatchPlayerRepository;
-import org.example.repository.MatchRepository;
-import org.example.repository.PlayerRepository;
-import org.example.repository.TeamRepository;
+import org.example.repository.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,6 +30,7 @@ class MatchServiceTest {
     @Mock private MatchPlayerRepository matchPlayerRepository;
     @Mock private TeamRepository teamRepository;
     @Mock private PlayerRepository playerRepository;
+    @Mock private PlayerStatRepository playerStatRepository;
 
     @InjectMocks private MatchService matchService;
 
