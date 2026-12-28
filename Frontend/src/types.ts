@@ -90,6 +90,18 @@ export interface Match {
     status: MatchStatus;
 }
 
+export type ActionType =
+    | "BUT"
+    | "PASSE_DECISIVE"
+    | "ARRET"
+    | "BONNE_RELANCE"
+    | "MAUVAISE_RELANCE"
+    | "GOAL_CONCEDE"
+    | "CARTON_JAUNE"
+    | "ERREUR_DECISIVE"
+    | "CARTON_ROUGE";
+
+
 // Même forme que le record Java PlayerAction
 export interface PlayerAction {
     id: number;

@@ -198,6 +198,26 @@
   gap: 8px;
 }
 
+.action-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.action-list {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.action-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
 @media (max-width: 760px) {
   .match {
     grid-template-columns: minmax(0, 1fr);

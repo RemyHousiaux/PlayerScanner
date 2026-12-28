@@ -1,4 +1,4 @@
-import type { ClubSummary, CreateMatchRequest, CurrentUser, RegisterRequest, Team } from "./types";
+import type {ActionType, ClubSummary, CreateMatchRequest, CurrentUser, Match, RegisterRequest, Team} from "./types";
 
 // Les appels au backend : connexion, recherche de clubs, création de match,
 // et l'outil pour les requêtes qui modifient des données.
@@ -112,6 +112,36 @@ export async function createMatch(request: CreateMatchRequest): Promise<{ matchI
     const createdMatch = (await response.json()) as { id: number };
     return { matchId: createdMatch.id };
 }
+
+export async function addAction(
+    matchId: number,
+    playerId: number,
+    actionType: ActionType,
+): Promise<{ match: Match } | { error: string }> {
+    const response = await fetchWithCsrf(`/api/matches/${matchId}/players/${playerId}/actions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ actionType }),
+    });
+    if (!response.ok){
+    return {error: writeErrorMessage(response,"L'action n'a pas pu être ajoutée. Réessaie.")}
+    }
+    return {match: (await response.json()) as Match};
+}
+
+export async function deleteAction(
+    matchId: number,
+    actionId: number,
+): Promise<{match: Match} | {error: string}>{
+    const response = await fetchWithCsrf(`/api/matches/${matchId}/actions/${actionId}`,{
+        method: "DELETE",
+    });
+    if (!response.ok){
+        return {error: writeErrorMessage(response,"L'action n'a pas pu être supprimée. Réessaie.")}
+    }
+    return {match: (await response.json()) as Match}
+}
+
 
 // Comme writeErrorMessage, mais pour un 409 (conflit) on affiche la raison donnée par le backend
 export async function readWriteError(response: Response, defaultMessage: string): Promise<string> {

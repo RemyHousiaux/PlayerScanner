@@ -1,0 +1,59 @@
+import {ActionType, PlayerInMatch} from "./types";
+import {useEffect, useRef} from "react";
+
+const actionChoices: { type: ActionType; label: string}[] = [
+    { type: "BUT", label: "But" },
+    { type: "PASSE_DECISIVE", label: "Passe décisive" },
+    { type: "ARRET", label: "Arrêt" },
+    { type: "BONNE_RELANCE", label: "Bonne relance" },
+    { type: "MAUVAISE_RELANCE", label: "Mauvaise relance" },
+    { type: "GOAL_CONCEDE", label: "Goal concédé" },
+    { type: "CARTON_JAUNE", label: "Carton jaune" },
+    { type: "ERREUR_DECISIVE", label: "Erreur décisive" },
+    { type: "CARTON_ROUGE", label: "Carton rouge" },
+];
+
+type PlayerActionsProps = {
+    player: PlayerInMatch;
+    error: string;
+    onAdd: (actionType: ActionType) => void;
+    onDelete: (actionId: number) => void;
+    onReplace: () => void;
+    onClose: () => void;
+};
+
+// Fenêtre qui s'ouvre au clic sur un joueur placé, pour noter ses actions
+function PlayerActions({player, error, onAdd, onDelete, onReplace, onClose}: PlayerActionsProps){
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    useEffect(() => {
+        dialogRef.current?.showModal();
+    },[]);
+    return (
+        <dialog ref={dialogRef} className="picker" aria-labelledby="actions-title" onClose={onClose}>
+            <h2 id="actions-title">
+                {player.firstName} {player.lastName} : {player.rating.toLocaleString("fr-BE")}
+            </h2>
+            {error && <p className="message-error" role="alert">{error}</p>}
+            <div className="action-choices">
+                {actionChoices.map((choice) => (
+                    <button key={choice.type} type="button" className="button-quiet" onClick={() => onAdd(choice.type)}>
+                        {choice.label}
+                    </button>
+                ))}
+            </div>
+            <ul className={"action-list"}>{player.actions.map((action) => (
+                <li key={action.id}>{action.label}
+                    <button type={"button"} className={"button-quiet"} onClick={() => onDelete((action.id))}>
+                        Supprimer
+                    </button>
+                </li>
+            ))}
+            </ul>
+            <div className="picker-actions">
+                <button type="button" className="button-quiet" onClick={onReplace}>Remplacer</button>
+                <button type="button" className="button-quiet" onClick={onClose}>Fermer</button>
+            </div>
+        </dialog>
+    );
+}
+export default PlayerActions;
