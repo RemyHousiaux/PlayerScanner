@@ -56,6 +56,8 @@ export interface PlayerInMatch {
     lastName: string;
     role: MatchPlayerRole;
     slot: number | null; // rond occupé sur le terrain (1 à 11), null si pas placé
+    rating: number;
+    actions: PlayerAction[];
 }
 
 export interface TeamPlayer {
@@ -86,4 +88,10 @@ export interface Match {
     players: PlayerInMatch[];
     matchDate: string;
     status: MatchStatus;
+}
+
+// Même forme que le record Java PlayerAction
+export interface PlayerAction {
+    id: number;
+    label: string; // ex. "But"
 }
