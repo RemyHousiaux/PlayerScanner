@@ -1,6 +1,8 @@
 package org.example.Service;
 
 import org.example.Enums.ActionType;
+import org.example.Enums.MatchStatus;
+import org.example.Exception.ConflictException;
 import org.example.Exception.ForbiddenException;
 import org.example.Exception.NotFoundException;
 import org.example.model.*;
@@ -38,17 +40,22 @@ public class PlayerStatServiceTest {
         Player player = new Player();
         player.setTeam(team);
         MatchPlayer matchPlayer = new MatchPlayer();
-        matchPlayer.setMatch(new Match());
+        Match match = new Match();
+        match.setStatus(MatchStatus.EN_COURS);
+        matchPlayer.setMatch(match);
         matchPlayer.setPlayer(player);
         return matchPlayer;
     }
 
     // Une action d'un joueur dont l'équipe est entraînée par l'utilisateur 1
     private PlayerStat statCoachedByUser1() {
+        MatchPlayer matchPlayer = matchPlayerCoachedByUser1();
         PlayerStat stat = new PlayerStat();
-        stat.setPlayer(matchPlayerCoachedByUser1().getPlayer());
+        stat.setPlayer(matchPlayer.getPlayer());
+        stat.setMatch(matchPlayer.getMatch());
         return stat;
     }
+
 
 
     @Test
@@ -98,5 +105,26 @@ public class PlayerStatServiceTest {
         assertThrows(NotFoundException.class, () -> playerStatService.deleteAction(57L, 1L));
         verify(playerStatRepository, never()).delete(any());
     }
+
+    @Test
+    void addAction_matchNotStarted_throwsConflict() {
+        MatchPlayer matchPlayer = matchPlayerCoachedByUser1();
+        matchPlayer.getMatch().setStatus(MatchStatus.PROGRAMME);
+        when(matchPlayerRepository.findFirstByMatchIdAndPlayerId(10L, 20L)).thenReturn(Optional.of(matchPlayer));
+
+        assertThrows(ConflictException.class, () -> playerStatService.addAction(10L, 20L, ActionType.BUT, 1L));
+        verify(playerStatRepository, never()).save(any());
+    }
+
+    @Test
+    void deleteAction_matchNotStarted_throwsConflict() {
+        PlayerStat stat = statCoachedByUser1();
+        stat.getMatch().setStatus(MatchStatus.PROGRAMME);
+        when(playerStatRepository.findById(57L)).thenReturn(Optional.of(stat));
+
+        assertThrows(ConflictException.class, () -> playerStatService.deleteAction(57L, 1L));
+        verify(playerStatRepository, never()).delete(any());
+    }
+
 
 }

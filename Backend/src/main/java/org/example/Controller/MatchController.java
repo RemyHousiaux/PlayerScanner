@@ -51,4 +51,25 @@ public class MatchController {
         return ResponseEntity.ok(matchService.clearSlot(matchId, teamId, slot, user.getId()));
     }
 
+    @PostMapping("/{matchId}/start")
+    public ResponseEntity<MatchResponse> startMatch(
+            @PathVariable Long matchId,
+            @AuthenticationPrincipal AppUserDetails user) {
+        return ResponseEntity.ok(matchService.startMatch(matchId, user.getId()));
+    }
+
+    @PostMapping("/{matchId}/end")
+    public ResponseEntity<MatchResponse> endMatch(
+            @PathVariable Long matchId,
+            @AuthenticationPrincipal AppUserDetails user) {
+        return ResponseEntity.ok(matchService.endMatch(matchId, user.getId()));
+    }
+
+    @PostMapping("/{matchId}/resume")
+    public ResponseEntity<MatchResponse> resumeMatch(
+            @PathVariable Long matchId,
+            @AuthenticationPrincipal AppUserDetails user) {
+        return ResponseEntity.ok(matchService.resumeMatch(matchId, user.getId()));
+    }
+
 }

@@ -2,7 +2,9 @@ package org.example.Service;
 
 import jakarta.transaction.Transactional;
 import org.example.Enums.MatchPlayerRole;
+import org.example.Enums.MatchStatus;
 import org.example.Exception.BadRequestException;
+import org.example.Exception.ConflictException;
 import org.example.Exception.ForbiddenException;
 import org.example.Exception.NotFoundException;
 import org.example.dto.Match.*;
@@ -41,8 +43,7 @@ public class MatchService {
             throw new BadRequestException("Choisis une équipe adverse ou donne le nom de l'adversaire, mais pas les deux");
         }
 
-        // Seul le coach de l'équipe peut créer son match. On le vérifie avant tout enregistrement,
-        // pour ne pas créer d'équipe fantôme pour rien.
+        // Seul le coach de l'équipe peut créer son match. On le vérifie avant tout enregistrement
         Team team = teamRepository.findById(request.teamId()).orElseThrow(() -> new NotFoundException("Équipe introuvable avec l'id : " + request.teamId()));
         if (!team.isCoachedBy(userId)) {
             throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
@@ -140,6 +141,52 @@ public class MatchService {
         }
         return getMatchById(matchId);
     }
+
+    @Transactional
+    public MatchResponse startMatch(Long matchId, Long userId) {
+        Match match = findMatchAsCoach(matchId, userId);
+        if (match.getStatus() != MatchStatus.PROGRAMME) {
+            throw new ConflictException("Seul un match programmé peut être démarré");
+        }
+        match.setStatus(MatchStatus.EN_COURS);
+        matchRepository.save(match);
+        return getMatchById(matchId);
+    }
+
+    // si le match se termine du a une erreur du coach
+    @Transactional
+    public MatchResponse resumeMatch(Long matchId, Long userId){
+        Match match = findMatchAsCoach(matchId, userId);
+        if (match.getStatus() != MatchStatus.FINI){
+            throw new ConflictException("Seul un match fini peut être repris");
+        }
+        match.setStatus(MatchStatus.EN_COURS);
+        matchRepository.save(match);
+        return getMatchById(matchId);
+    }
+
+    @Transactional
+    public MatchResponse endMatch(Long matchId, Long userId){
+        Match match = findMatchAsCoach(matchId,userId);
+        if (match.getStatus() != MatchStatus.EN_COURS){
+            throw new ConflictException("Seul un match en cours peut être terminé");
+        }
+        match.setStatus(MatchStatus.FINI);
+        matchRepository.save(match);
+        return getMatchById(matchId);
+    }
+
+    // Renvoie le match si l'utilisateur coache l'une des deux équipes, sinon lance une exception
+    private Match findMatchAsCoach(Long matchId, Long userId) {
+        Match match = matchRepository.findMatchWithTeamsById(matchId).orElseThrow(() -> new NotFoundException("Match introuvable avec l'id : " + matchId));
+        boolean isCoach = match.getHomeTeam().isCoachedBy(userId) || match.getAwayTeam().isCoachedBy(userId);
+        if (!isCoach) {
+            throw new ForbiddenException("Vous n'êtes le coach d'aucune des deux équipes");
+        }
+        return match;
+    }
+
+
 
     private MatchTeam toMatchTeam(Team team) {
         return new MatchTeam(team.getId(), team.getName(), team.isGhost());

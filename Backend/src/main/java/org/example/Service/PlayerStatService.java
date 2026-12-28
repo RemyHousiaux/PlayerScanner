@@ -1,8 +1,11 @@
 package org.example.Service;
 
 import org.example.Enums.ActionType;
+import org.example.Enums.MatchStatus;
+import org.example.Exception.ConflictException;
 import org.example.Exception.ForbiddenException;
 import org.example.Exception.NotFoundException;
+import org.example.model.Match;
 import org.example.model.MatchPlayer;
 import org.example.model.PlayerStat;
 import org.example.model.Team;
@@ -34,6 +37,7 @@ public class PlayerStatService {
         if (!team.isCoachedBy(userId)) {
             throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
         }
+        checkMatchHasStarted(matchPlayer.getMatch());
         PlayerStat stat = new PlayerStat();
         stat.setMatch(matchPlayer.getMatch());
         stat.setPlayer(matchPlayer.getPlayer());
@@ -51,6 +55,13 @@ public class PlayerStatService {
         if (!team.isCoachedBy(userId)) {
             throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
         }
+        checkMatchHasStarted(playerStat.getMatch());
         playerStatRepository.delete(playerStat);
+    }
+
+    private void checkMatchHasStarted(Match match){
+        if (match.getStatus() == MatchStatus.PROGRAMME){
+            throw new ConflictException("Le match n'a pas encore commencé");
+        }
     }
 }
