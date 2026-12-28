@@ -1,4 +1,13 @@
-import type {ActionType, ClubSummary, CreateMatchRequest, CurrentUser, Match, RegisterRequest, Team} from "./types";
+import type {
+    ActionType,
+    ClubSummary,
+    CreateMatchRequest,
+    CurrentUser,
+    Match,
+    RegisterRequest,
+    StatusChange,
+    Team
+} from "./types";
 
 // Les appels au backend : connexion, recherche de clubs, création de match,
 // et l'outil pour les requêtes qui modifient des données.
@@ -124,7 +133,7 @@ export async function addAction(
         body: JSON.stringify({ actionType }),
     });
     if (!response.ok){
-    return {error: writeErrorMessage(response,"L'action n'a pas pu être ajoutée. Réessaie.")}
+        return {error: await readWriteError(response,"L'action n'a pas pu être ajoutée. Réessaie.")}
     }
     return {match: (await response.json()) as Match};
 }
@@ -137,7 +146,29 @@ export async function deleteAction(
         method: "DELETE",
     });
     if (!response.ok){
-        return {error: writeErrorMessage(response,"L'action n'a pas pu être supprimée. Réessaie.")}
+        return {error: await readWriteError(response,"L'action n'a pas pu être supprimée. Réessaie.")}
+    }
+    return {match: (await response.json()) as Match}
+}
+
+
+
+const statusErrors: Record<StatusChange, string> = {
+    start: "Le match n'a pas pu être démarré. Réessaie.",
+    end: "Le match n'a pas pu être terminé. Réessaie.",
+    resume: "Le match n'a pas pu être repris. Réessaie.",
+};
+
+// Démarre, termine ou reprend un match. Renvoie le match à jour, ou le message à afficher si le backend refuse.
+export async function changeMatchStatus(
+    matchId: number,
+    change: StatusChange,
+): Promise<{match: Match} | {error: string}>{
+    const response = await fetchWithCsrf(`/api/matches/${matchId}/${change}`,{
+        method: "POST",
+    });
+    if (!response.ok){
+        return {error: await readWriteError(response, statusErrors[change])};
     }
     return {match: (await response.json()) as Match}
 }

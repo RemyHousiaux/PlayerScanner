@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import PlayerActions from "../PlayerActions";
-import { addAction, deleteAction, fetchWithCsrf, writeErrorMessage } from "../api";
-import type { ActionType, Match, MatchStatus } from "../types";
+import {addAction, changeMatchStatus, deleteAction, fetchWithCsrf, writeErrorMessage} from "../api";
+import type {ActionType, Match, MatchStatus, StatusChange} from "../types";
 import Pitch from "../Pitch";
 import PlayerPicker from "../PlayerPicker";
 import PageHeader from "../PageHeader";
@@ -61,6 +61,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
 
     const team = side === "home" ? match.homeTeam : match.awayTeam;
     const canEdit = coachedTeamIds.includes(team.id); // dépend de l'équipe affichée : on ne touche pas à l'adversaire
+    const canManageMatch = coachedTeamIds.includes(match.homeTeam.id) || coachedTeamIds.includes(match.awayTeam.id);
     const playersInMatch = match.players.filter((player) => player.teamId === team.id);
     const placedPlayers = playersInMatch.filter((player) => player.slot !== null);
     const otherPlayers = playersInMatch.filter((player) => player.slot === null);
@@ -104,6 +105,19 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
         }
     }
 
+    async function handleChangeStatus(matchId: number, change: StatusChange){
+        setError("");
+        try{
+            const result = await changeMatchStatus(matchId, change);
+            if ("error" in result){
+                setError(result.error);
+                return;
+            }
+            setMatch(result.match);
+        } catch {
+        setError("Le serveur ne répond pas. Réessaie dans un instant.")
+        }
+    }
 
     // playerId = le joueur à mettre dans le rond, ou null pour vider le rond
     async function updateSlot(playerId: number | null) {
@@ -141,6 +155,33 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                         {" · "}
                         {statusLabels[match.status]}
                     </p>
+
+                    {canManageMatch && match.status === "PROGRAMME" && (
+                        <button type="button" className="button-quiet" onClick={() => handleChangeStatus(matchId, "start")}>
+                            Démarrer le match
+                        </button>
+                    )}
+
+                    {canManageMatch && match.status === "FINI" && (
+                        <button type="button" className="button-quiet" onClick={() => handleChangeStatus(matchId, "resume")}>
+                            Reprendre le match
+                        </button>
+                    )}
+
+                    {canManageMatch && match.status === "EN_COURS" && (
+                        <button
+                            type="button"
+                            className="button-quiet"
+                            onClick={() => {
+                                if (window.confirm("Terminer le match ?")) {
+                                    handleChangeStatus(matchId,"end");
+                                }
+                            }}
+                        >
+                            Terminer le match
+                        </button>
+                    )}
+
 
                     <div className="match-sides" role="group" aria-label="Équipe affichée">
                         <button type="button" aria-pressed={side === "home"} onClick={() => setSide("home")}>
