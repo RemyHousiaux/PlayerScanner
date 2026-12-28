@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
+import PlayerActions from "../PlayerActions";
+import { addAction, deleteAction, fetchWithCsrf, writeErrorMessage } from "../api";
+import type { ActionType, Match, MatchStatus } from "../types";
 import Pitch from "../Pitch";
 import PlayerPicker from "../PlayerPicker";
-import { fetchWithCsrf, writeErrorMessage } from "../api";
-import type { Match, MatchStatus } from "../types";
 import PageHeader from "../PageHeader";
 import "./Pages.css";
 import "./MatchPage.css";
@@ -27,6 +28,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
     const [error, setError] = useState("");
     const [side, setSide] = useState<"home" | "away">("home"); // l'équipe affichée
     const [selectedSlot, setSelectedSlot] = useState<number | null>(null); // le rond cliqué
+    const [replacing, setReplacing] = useState(false);// vrai si le coach a cliqué sur « Remplacer »
 
     useEffect(() => {
         fetch(`/api/matches/${matchId}`)
@@ -62,6 +64,46 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
     const playersInMatch = match.players.filter((player) => player.teamId === team.id);
     const placedPlayers = playersInMatch.filter((player) => player.slot !== null);
     const otherPlayers = playersInMatch.filter((player) => player.slot === null);
+
+
+    // Le joueur du rond cliqué (undefined si le rond est vide)
+    const selectedPlayer = placedPlayers.find((player) => player.slot === selectedSlot);
+    function openSlot(slot: number){
+        setError("")//une ancienne erreur ne doit pas apparaître dans la fenêtre
+        setReplacing(false);
+        setSelectedSlot(slot);
+    }
+
+    async function handleAddAction(playerId: number, actionType: ActionType) {
+        setError("");
+        try {
+            const result = await addAction(matchId, playerId, actionType);
+            if ("error" in result) {
+                setError(result.error);
+                return;
+            }
+            setMatch(result.match); // redessine le terrain et la fenêtre
+            setSelectedSlot(null);
+        } catch {
+            setError("Le serveur ne répond pas. Réessaie dans un instant.");
+        }
+    }
+
+    async function handleDeleteAction(actionId: number){
+        setError("");
+        try {
+            const result = await deleteAction(matchId,actionId);
+            if ("error" in result) {
+                setError(result.error);
+                return;
+            }
+            setMatch(result.match);
+            setSelectedSlot(null);
+        } catch {
+            setError("Le serveur ne répond pas. Réessaie dans un instant.")
+        }
+    }
+
 
     // playerId = le joueur à mettre dans le rond, ou null pour vider le rond
     async function updateSlot(playerId: number | null) {
@@ -124,19 +166,31 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                     {error && <p className="message-error" role="alert">{error}</p>}
                 </div>
 
-                <Pitch players={placedPlayers} canEdit={canEdit} onSlotClick={setSelectedSlot} />
+                <Pitch players={placedPlayers} canEdit={canEdit} onSlotClick={openSlot} />
             </main>
 
-            {selectedSlot !== null && (
+            {selectedPlayer && !replacing && (
+                <PlayerActions
+                    player={selectedPlayer}
+                    error={error}
+                    onAdd={(actionType) => handleAddAction(selectedPlayer.playerId, actionType)}
+                    onDelete={handleDeleteAction}
+                    onReplace={() => setReplacing(true)}
+                    onClose={() => setSelectedSlot(null)}
+                />
+            )}
+
+            {selectedSlot !== null && (!selectedPlayer || replacing) && (
                 <PlayerPicker
                     teamId={team.id}
                     placedPlayers={placedPlayers}
-                    currentPlayer={placedPlayers.find((player) => player.slot === selectedSlot)}
+                    currentPlayer={selectedPlayer}
                     onPick={(playerId) => updateSlot(playerId)}
                     onRemove={() => updateSlot(null)}
                     onClose={() => setSelectedSlot(null)}
                 />
             )}
+
         </div>
     );
 }

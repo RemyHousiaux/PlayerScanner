@@ -5,6 +5,8 @@ import org.example.Enums.ActionType;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import java.math.BigDecimal;
+
 
 import java.time.Instant;
 
@@ -35,8 +37,8 @@ public class PlayerStat {
     @Column(name = "action_type", length = 50,nullable = false)
     private ActionType actionType;
 
-    @Column(name = "points_impact", nullable = false)
-    private Integer pointsImpact;
+    @Column(name = "points_impact", nullable = false, precision = 4, scale = 2)
+    private BigDecimal pointsImpact;
 
     @Column(name = "minute_in_match")
     private Integer minuteInMatch;
@@ -47,6 +49,8 @@ public class PlayerStat {
 
     @Column(name = "created_at")
     private Instant createdAt;
+
+
 
     public Long getId() {
         return id;
@@ -86,11 +90,11 @@ public class PlayerStat {
 
     public void setActionType(ActionType actionType) {this.actionType = actionType;}
 
-    public Integer getPointsImpact() {
+    public BigDecimal getPointsImpact() {
         return pointsImpact;
     }
 
-    public void setPointsImpact(Integer pointsImpact) {
+    public void setPointsImpact(BigDecimal pointsImpact) {
         this.pointsImpact = pointsImpact;
     }
 
