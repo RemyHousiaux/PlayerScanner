@@ -55,11 +55,6 @@
   color: var(--ink);
 }
 
-.match-count {
-  color: var(--text);
-  font-weight: 600;
-}
-
 /* --- Terrain --- */
 
 .pitch {
