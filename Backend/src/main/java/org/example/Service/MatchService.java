@@ -114,8 +114,10 @@ public class MatchService {
 
             if (isSamePlayer && placed == null) {
                 placed = matchPlayer; // déjà dans le match : on le déplace au lieu de l'ajouter deux fois
-            } else if (isSamePlayer || isInSlot(matchPlayer, teamId, slot)) {
+            } else if (isSamePlayer){
                 matchPlayerRepository.delete(matchPlayer);
+            } else if (isInSlot(matchPlayer, teamId, slot)) {
+                leavePitch(matchPlayer);
             }
         }
 
@@ -139,7 +141,7 @@ public class MatchService {
 
         for (MatchPlayer matchPlayer : matchPlayerRepository.findMatchLineUpByMatchId(matchId)) {
             if (isInSlot(matchPlayer, teamId, slot)) {
-                matchPlayerRepository.delete(matchPlayer);
+                leavePitch(matchPlayer);
             }
         }
         return getMatchById(matchId);
@@ -218,6 +220,16 @@ public class MatchService {
 
         return new PlayerInMatch(player.getId(),player.getTeam().getId(),player.getFirstName(),player.getLastName(),matchPlayer.getRole(),matchPlayer.getSlot(),rating,actions);
 
+    }
+
+    // Le joueur quitte son rond. Une fois le match commencé, on le garde pour ne pas perdre sa note et ses actions
+    private void leavePitch(MatchPlayer matchPlayer){
+        if (matchPlayer.getMatch().getStatus() == MatchStatus.PROGRAMME){
+            matchPlayerRepository.delete(matchPlayer);
+        }else {
+            matchPlayer.setSlot(null);
+            matchPlayerRepository.save(matchPlayer);
+        }
     }
 
     private boolean isInSlot(MatchPlayer matchPlayer, Long teamId, int slot) {
