@@ -28,6 +28,14 @@
   text-wrap: balance;
 }
 
+.match-score {
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .match-sides {
   display: flex;
   flex-wrap: wrap;

@@ -16,6 +16,7 @@ const actionChoices: { type: ActionType; label: string}[] = [
 type PlayerActionsProps = {
     player: PlayerInMatch;
     error: string;
+    sending: boolean;
     onAdd: (actionType: ActionType) => void;
     onDelete: (actionId: number) => void;
     onReplace: () => void;
@@ -23,7 +24,7 @@ type PlayerActionsProps = {
 };
 
 // Fenêtre qui s'ouvre au clic sur un joueur placé, pour noter ses actions
-function PlayerActions({player, error, onAdd, onDelete, onReplace, onClose}: PlayerActionsProps){
+function PlayerActions({player, error, sending, onAdd, onDelete, onReplace, onClose}: PlayerActionsProps){
     const dialogRef = useRef<HTMLDialogElement>(null);
     useEffect(() => {
         dialogRef.current?.showModal();
@@ -41,14 +42,14 @@ function PlayerActions({player, error, onAdd, onDelete, onReplace, onClose}: Pla
             {error && <p className="message-error" role="alert">{error}</p>}
             <div className="action-choices">
                 {availableChoices.map((choice) => (
-                    <button key={choice.type} type="button" className="button-quiet" onClick={() => onAdd(choice.type)}>
+                    <button key={choice.type} type="button" className="button-quiet" onClick={() => onAdd(choice.type)} disabled={sending} >
                         {choice.label}
                     </button>
                 ))}
             </div>
             <ul className={"action-list"}>{player.actions.map((action) => (
                 <li key={action.id}>{action.label}
-                    <button type={"button"} className={"button-quiet"} onClick={() => onDelete((action.id))}>
+                    <button type={"button"} className={"button-quiet"} onClick={() => onDelete((action.id))} disabled={sending}>
                         Supprimer
                     </button>
                 </li>
