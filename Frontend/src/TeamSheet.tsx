@@ -56,7 +56,10 @@ function TeamSheet({ teamId, players }: TeamSheetProps) {
                     <ul>
                         {wentOff.map((player) => (
                             <li key={player.playerId}>
-                                <span className="team-sheet-info">{player.rating.toLocaleString("fr-BE")}</span>
+                                <li key={player.playerId}>
+                                    {player.firstName} {player.lastName}
+                                    <span className="team-sheet-info">{player.rating.toLocaleString("fr-BE")}</span>
+                                </li>
                             </li>
                         ))}
                     </ul>
