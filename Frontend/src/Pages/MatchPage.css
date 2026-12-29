@@ -267,6 +267,27 @@
   color: var(--accent);
 }
 
+.page .team-sheet button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: inherit;
+  text-align: left;
+}
+
+.page .team-sheet button:enabled:hover {
+  color: var(--accent);
+}
+
+.page .team-sheet button:disabled {
+  cursor: default;
+}
+
 @media (max-width: 760px) {
   .match {
     grid-template-columns: minmax(0, 1fr);

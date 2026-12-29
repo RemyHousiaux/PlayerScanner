@@ -56,7 +56,9 @@ function PlayerActions({player, error, sending, onAdd, onDelete, onReplace, onCl
             ))}
             </ul>
             <div className="picker-actions">
-                <button type="button" className="button-quiet" onClick={onReplace}>Remplacer</button>
+                {player.slot !== null && (
+                    <button type="button" className="button-quiet" onClick={onReplace}>Remplacer</button>
+                )}
                 <button type="button" className="button-quiet" onClick={onClose}>Fermer</button>
             </div>
         </dialog>

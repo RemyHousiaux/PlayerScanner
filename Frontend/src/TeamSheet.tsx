@@ -4,10 +4,13 @@ import type { PlayerInMatch, TeamPlayer } from "./types";
 type TeamSheetProps = {
     teamId: number;
     players: PlayerInMatch[]; // les joueurs de cette équipe qui sont dans le match
+    canEdit: boolean;
+    onPlayerClick: (playerId: number) => void;
 };
 
+
 // Sous le terrain : tous les joueurs de l'équipe qui ne sont pas sur le terrain
-function TeamSheet({ teamId, players }: TeamSheetProps) {
+function TeamSheet({ teamId, players, canEdit, onPlayerClick }: TeamSheetProps) {
     const [teamPlayers, setTeamPlayers] = useState<TeamPlayer[]>([]);
     const [error, setError] = useState("");
 
@@ -35,10 +38,13 @@ function TeamSheet({ teamId, players }: TeamSheetProps) {
             <ul>
                 {wentOff.map((player) => (
                     <li key={player.playerId}>
-                        {player.firstName} {player.lastName}
-                        <span className="came-off" role="img" aria-label="Sorti du terrain">⇄</span>
-                        <span className="team-sheet-info">{player.rating.toLocaleString("fr-BE")}</span>
+                        <button type="button" disabled={!canEdit} onClick={() => onPlayerClick(player.playerId)}>
+                            {player.firstName} {player.lastName}
+                            <span className="came-off" role="img" aria-label="Sorti du terrain">⇄</span>
+                            <span className="team-sheet-info">{player.rating.toLocaleString("fr-BE")}</span>
+                        </button>
                     </li>
+
                 ))}
                 {bench.map((player) => (
                     <li key={player.id}>
