@@ -72,4 +72,12 @@ public class MatchController {
         return ResponseEntity.ok(matchService.resumeMatch(matchId, user.getId()));
     }
 
+    @PostMapping("/{matchId}/pause")
+    public ResponseEntity<MatchResponse> pauseMatch(
+            @PathVariable Long matchId,
+            @AuthenticationPrincipal AppUserDetails user) {
+        return ResponseEntity.ok(matchService.pauseMatch(matchId, user.getId()));
+    }
+
+
 }

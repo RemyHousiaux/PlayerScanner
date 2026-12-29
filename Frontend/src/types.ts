@@ -7,8 +7,8 @@ export type MatchStatus =
     | "FINI"
     | "ANNULE";
 
-// Dernier mot de l'adresse : POST /api/matches/{id}/start, /end ou /resume
-export type StatusChange = "start" | "end" | "resume";
+// Dernier mot de l'adresse : POST /api/matches/{id}/start, /end ou /resume ou /pause
+export type StatusChange = "start" | "end" | "resume" | "pause";
 
 
 // Même forme que le record Java CurrentUser
