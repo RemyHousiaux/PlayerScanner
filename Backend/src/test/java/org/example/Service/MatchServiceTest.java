@@ -1,6 +1,7 @@
 package org.example.Service;
 
 import org.example.Enums.MatchPlayerRole;
+import org.example.Enums.MatchStatus;
 import org.example.Exception.BadRequestException;
 import org.example.Exception.ForbiddenException;
 import org.example.model.*;
@@ -16,8 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -103,6 +103,7 @@ class MatchServiceTest {
 
         assertEquals(1L, saved.getPlayer().getId());
         assertEquals(5, saved.getSlot());
+        assertEquals(MatchPlayerRole.TITULAIRE, saved.getRole()); // placé avant le match
     }
 
     @Test
@@ -138,6 +139,58 @@ class MatchServiceTest {
         verify(matchPlayerRepository, never()).save(any());
     }
 
+    @Test
+    void placePlayer_matchStarted_keepsPreviousPlayerWithoutSlot() {
+        // 1. Préparer : le match est en cours et le joueur 2 occupe le poste 5
+        Match match = matchRepository.findById(1L).get();
+        match.setStatus(MatchStatus.EN_COURS);
+        when(matchRepository.findMatchWithTeamsById(1L)).thenReturn(Optional.of(match));
+
+        Player previousPlayer = new Player();
+        previousPlayer.setId(2L);
+        previousPlayer.setTeam(match.getHomeTeam());
+        MatchPlayer occupied = new MatchPlayer(match, previousPlayer, MatchPlayerRole.TITULAIRE);
+        occupied.setSlot(5);
+        when(matchPlayerRepository.findMatchLineUpByMatchId(1L)).thenReturn(List.of(occupied));
+
+        // 2. Agir : le joueur 1 le remplace
+        matchService.placePlayer(1L, 1L, 5, 1L, 1L);
+
+        // 3. Vérifier : il n'est pas supprimé, il n'a juste plus de rond
+        verify(matchPlayerRepository, never()).delete(any());
+        assertNull(occupied.getSlot());
+    }
+
+    @Test
+    void placePlayer_duringTheMatch_isSubstituteOnThePitch() {
+        Match match = matchRepository.findById(1L).get();
+        match.setStatus(MatchStatus.EN_COURS);
+        when(matchRepository.findMatchWithTeamsById(1L)).thenReturn(Optional.of(match));
+
+        matchService.placePlayer(1L, 1L, 5, 1L, 1L);
+
+        ArgumentCaptor<MatchPlayer> captor = ArgumentCaptor.forClass(MatchPlayer.class);
+        verify(matchPlayerRepository).save(captor.capture());
+        assertEquals(MatchPlayerRole.REMPLACANT, captor.getValue().getRole());
+        assertEquals(5, captor.getValue().getSlot());
+    }
+
+    @Test
+    void placePlayer_starterComesBack_staysStarter() {
+        Match match = matchRepository.findById(1L).get();
+        match.setStatus(MatchStatus.EN_COURS);
+        when(matchRepository.findMatchWithTeamsById(1L)).thenReturn(Optional.of(match));
+
+        // Le joueur 1 était titulaire, puis il est sorti : il n'a plus de rond
+        Player player = playerRepository.findById(1L).get();
+        MatchPlayer starter = new MatchPlayer(match, player, MatchPlayerRole.TITULAIRE);
+        when(matchPlayerRepository.findMatchLineUpByMatchId(1L)).thenReturn(List.of(starter));
+
+        matchService.placePlayer(1L, 1L, 5, 1L, 1L);
+
+        assertEquals(MatchPlayerRole.TITULAIRE, starter.getRole());
+        assertEquals(5, starter.getSlot());
+    }
 
 
 }

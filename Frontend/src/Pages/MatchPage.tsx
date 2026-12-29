@@ -3,6 +3,7 @@ import PlayerActions from "../PlayerActions";
 import {addAction, changeMatchStatus, deleteAction, fetchWithCsrf, writeErrorMessage} from "../api";
 import type {ActionType, Match, MatchStatus, StatusChange} from "../types";
 import Pitch from "../Pitch";
+import TeamSheet from "../TeamSheet";
 import PlayerPicker from "../PlayerPicker";
 import PageHeader from "../PageHeader";
 import "./Pages.css";
@@ -28,6 +29,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
     const [error, setError] = useState("");
     const [side, setSide] = useState<"home" | "away">("home"); // l'équipe affichée
     const [selectedSlot, setSelectedSlot] = useState<number | null>(null); // le rond cliqué
+    const [selectedPlayerId, setSelectedPlayerId] = useState<number | null>(null); // le joueur sorti cliqué
     const [replacing, setReplacing] = useState(false);// vrai si le coach a cliqué sur « Remplacer »
     const [sending, setSending] = useState(false); // vrai pendant l'envoi d'une action
 
@@ -65,15 +67,31 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
     const canManageMatch = coachedTeamIds.includes(match.homeTeam.id) || coachedTeamIds.includes(match.awayTeam.id);
     const playersInMatch = match.players.filter((player) => player.teamId === team.id);
     const placedPlayers = playersInMatch.filter((player) => player.slot !== null);
-    const otherPlayers = playersInMatch.filter((player) => player.slot === null);
 
 
-    // Le joueur du rond cliqué (undefined si le rond est vide)
-    const selectedPlayer = placedPlayers.find((player) => player.slot === selectedSlot);
+    // Le joueur dont on ouvre la fenêtre (undefined si le rond cliqué est vide)
+    const selectedPlayer = selectedPlayerId !== null
+        // un joueur sorti a été cliqué dans la liste : il n'a plus de rond, on le cherche par son id
+        ? playersInMatch.find((player) => player.playerId === selectedPlayerId)
+        // sinon, on cherche le joueur placé dans le rond cliqué
+        : placedPlayers.find((player) => player.slot === selectedSlot);
+
     function openSlot(slot: number){
         setError("")//une ancienne erreur ne doit pas apparaître dans la fenêtre
         setReplacing(false);
         setSelectedSlot(slot);
+    }
+
+    function openPlayer(playerId: number) {
+        setError("");
+        setReplacing(false);
+        setSelectedPlayerId(playerId);
+    }
+
+    // Ferme la fenêtre, qu'elle ait été ouverte par un rond ou par un joueur sorti
+    function closeWindow() {
+        setSelectedSlot(null);
+        setSelectedPlayerId(null);
     }
 
     async function handleAddAction(playerId: number, actionType: ActionType) {
@@ -86,7 +104,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                 return;
             }
             setMatch(result.match); // redessine le terrain et la fenêtre
-            setSelectedSlot(null);
+            closeWindow();
         } catch {
             setError("Le serveur ne répond pas. Réessaie dans un instant.");
         }finally {
@@ -104,7 +122,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                 return;
             }
             setMatch(result.match);
-            setSelectedSlot(null);
+            closeWindow();
         } catch {
             setError("Le serveur ne répond pas. Réessaie dans un instant.")
         }finally {
@@ -215,16 +233,14 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                         <p className="match-count">Titulaires placés : {placedPlayers.length} sur 11 (4-4-2)</p>
                     )}
                     {canEdit && <p>Clique sur un rond pour placer un joueur.</p>}
-                    {otherPlayers.length > 0 && (
-                        <p>
-                            Dans le groupe, sans place sur le terrain :{" "}
-                            {otherPlayers.map((player) => `${player.firstName} ${player.lastName}`).join(", ")}
-                        </p>
-                    )}
+
                     {error && <p className="message-error" role="alert">{error}</p>}
                 </div>
 
-                <Pitch players={placedPlayers} canEdit={canEdit} onSlotClick={openSlot} />
+                <div>
+                    <Pitch players={placedPlayers} canEdit={canEdit} onSlotClick={openSlot} />
+                    {!team.ghost && <TeamSheet key={team.id} teamId={team.id} players={playersInMatch} canEdit={canEdit} onPlayerClick={openPlayer} />}
+                </div>
             </main>
 
             {selectedPlayer && !replacing && (
@@ -235,7 +251,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                     onAdd={(actionType) => handleAddAction(selectedPlayer.playerId, actionType)}
                     onDelete={handleDeleteAction}
                     onReplace={() => setReplacing(true)}
-                    onClose={() => setSelectedSlot(null)}
+                    onClose={closeWindow}
                 />
             )}
 
@@ -246,7 +262,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                     currentPlayer={selectedPlayer}
                     onPick={(playerId) => updateSlot(playerId)}
                     onRemove={() => updateSlot(null)}
-                    onClose={() => setSelectedSlot(null)}
+                    onClose={closeWindow}
                 />
             )}
 
