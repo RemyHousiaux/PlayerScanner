@@ -120,14 +120,14 @@ public class MatchService {
                 leavePitch(matchPlayer);
             }
         }
-
         if (placed == null) {
-            placed = new MatchPlayer(match, player, MatchPlayerRole.TITULAIRE);
+            placed = new MatchPlayer(match, player, MatchPlayerRole.REMPLACANT);
         }
-        placed.setRole(MatchPlayerRole.TITULAIRE);
+        if (match.getStatus() == MatchStatus.PROGRAMME){
+            placed.setRole(MatchPlayerRole.TITULAIRE);
+        }
         placed.setSlot(slot);
         matchPlayerRepository.save(placed);
-
         return getMatchById(matchId);
     }
 
