@@ -28,6 +28,11 @@ function PlayerActions({player, error, onAdd, onDelete, onReplace, onClose}: Pla
     useEffect(() => {
         dialogRef.current?.showModal();
     },[]);
+
+    // « Goal concédé » est réservé au gardien, toujours dans le rond 1. Le backend le vérifie aussi.
+    const availableChoices = actionChoices.filter((choice) =>
+        choice.type !== "GOAL_CONCEDE" || player.slot === 1);
+
     return (
         <dialog ref={dialogRef} className="picker" aria-labelledby="actions-title" onClose={onClose}>
             <h2 id="actions-title">
@@ -35,7 +40,7 @@ function PlayerActions({player, error, onAdd, onDelete, onReplace, onClose}: Pla
             </h2>
             {error && <p className="message-error" role="alert">{error}</p>}
             <div className="action-choices">
-                {actionChoices.map((choice) => (
+                {availableChoices.map((choice) => (
                     <button key={choice.type} type="button" className="button-quiet" onClick={() => onAdd(choice.type)}>
                         {choice.label}
                     </button>
