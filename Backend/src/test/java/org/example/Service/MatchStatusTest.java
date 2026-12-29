@@ -120,4 +120,33 @@ class MatchStatusTest {
         assertEquals(MatchStatus.PROGRAMME, match.getStatus());
         verify(matchRepository, never()).save(any());
     }
+
+    @Test
+    void pauseMatch_matchInProgress_pausesTheMatch() {
+        match.setStatus(MatchStatus.EN_COURS);
+
+        matchService.pauseMatch(10L, 1L);
+
+        assertEquals(MatchStatus.MI_TEMPS, match.getStatus());
+        verify(matchRepository).save(match);
+    }
+
+    @Test
+    void pauseMatch_matchNotStarted_throwsConflict() {
+        assertThrows(ConflictException.class, () -> matchService.pauseMatch(10L, 1L));
+
+        assertEquals(MatchStatus.PROGRAMME, match.getStatus());
+        verify(matchRepository, never()).save(any());
+    }
+
+    @Test
+    void resumeMatch_halfTime_resumesTheMatch() {
+        match.setStatus(MatchStatus.MI_TEMPS);
+
+        matchService.resumeMatch(10L, 1L);
+
+        assertEquals(MatchStatus.EN_COURS, match.getStatus());
+        verify(matchRepository).save(match);
+    }
+
 }

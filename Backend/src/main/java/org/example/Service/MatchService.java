@@ -153,12 +153,25 @@ public class MatchService {
         return getMatchById(matchId);
     }
 
+    // La mi-temps : le match est en pause jusqu'à ce qu'un coach le reprenne
+    @Transactional
+    public MatchResponse pauseMatch(Long matchId, Long userId) {
+        Match match = findMatchAsCoach(matchId, userId);
+        if (match.getStatus() != MatchStatus.EN_COURS) {
+            throw new ConflictException("Seul un match en cours peut être mis en pause");
+        }
+        match.setStatus(MatchStatus.MI_TEMPS);
+        matchRepository.save(match);
+        return getMatchById(matchId);
+    }
+
+
     // si le match se termine du a une erreur du coach
     @Transactional
     public MatchResponse resumeMatch(Long matchId, Long userId){
         Match match = findMatchAsCoach(matchId, userId);
-        if (match.getStatus() != MatchStatus.FINI){
-            throw new ConflictException("Seul un match fini peut être repris");
+        if (match.getStatus() != MatchStatus.MI_TEMPS && match.getStatus() != MatchStatus.FINI) {
+            throw new ConflictException("Seul un match à la mi-temps ou terminé peut être repris");
         }
         match.setStatus(MatchStatus.EN_COURS);
         matchRepository.save(match);
