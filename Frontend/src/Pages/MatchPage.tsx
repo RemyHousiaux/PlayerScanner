@@ -3,6 +3,7 @@ import PlayerActions from "../PlayerActions";
 import {addAction, changeMatchStatus, deleteAction, fetchWithCsrf, writeErrorMessage} from "../api";
 import type {ActionType, Match, MatchStatus, StatusChange} from "../types";
 import Pitch from "../Pitch";
+import TeamSheet from "../TeamSheet";
 import PlayerPicker from "../PlayerPicker";
 import PageHeader from "../PageHeader";
 import "./Pages.css";
@@ -65,7 +66,6 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
     const canManageMatch = coachedTeamIds.includes(match.homeTeam.id) || coachedTeamIds.includes(match.awayTeam.id);
     const playersInMatch = match.players.filter((player) => player.teamId === team.id);
     const placedPlayers = playersInMatch.filter((player) => player.slot !== null);
-    const otherPlayers = playersInMatch.filter((player) => player.slot === null);
 
 
     // Le joueur du rond cliqué (undefined si le rond est vide)
@@ -215,16 +215,14 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                         <p className="match-count">Titulaires placés : {placedPlayers.length} sur 11 (4-4-2)</p>
                     )}
                     {canEdit && <p>Clique sur un rond pour placer un joueur.</p>}
-                    {otherPlayers.length > 0 && (
-                        <p>
-                            Dans le groupe, sans place sur le terrain :{" "}
-                            {otherPlayers.map((player) => `${player.firstName} ${player.lastName}`).join(", ")}
-                        </p>
-                    )}
+
                     {error && <p className="message-error" role="alert">{error}</p>}
                 </div>
 
-                <Pitch players={placedPlayers} canEdit={canEdit} onSlotClick={openSlot} />
+                <div>
+                    <Pitch players={placedPlayers} canEdit={canEdit} onSlotClick={openSlot} />
+                    {!team.ghost && <TeamSheet key={team.id} teamId={team.id} players={playersInMatch} />}
+                </div>
             </main>
 
             {selectedPlayer && !replacing && (

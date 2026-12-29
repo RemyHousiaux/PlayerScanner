@@ -226,6 +226,47 @@
   margin-bottom: 8px;
 }
 
+/* --- Feuille de match, sous le terrain --- */
+
+.team-sheet {
+  max-width: 560px;
+  margin: 32px auto 0;
+}
+
+.team-sheet h2 {
+  margin: 24px 0 8px;
+  color: var(--text);
+}
+
+.team-sheet ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-sheet li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--text);
+}
+
+.team-sheet li:nth-child(odd) {
+  background: var(--surface);
+}
+
+.team-sheet-info {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.came-on {
+  color: var(--accent);
+}
+
 @media (max-width: 760px) {
   .match {
     grid-template-columns: minmax(0, 1fr);
