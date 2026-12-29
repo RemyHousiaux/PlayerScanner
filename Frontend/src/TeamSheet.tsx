@@ -6,7 +6,7 @@ type TeamSheetProps = {
     players: PlayerInMatch[]; // les joueurs de cette équipe qui sont dans le match
 };
 
-// La feuille de match, sous le terrain : les remplaçants et les titulaires sortis
+// Sous le terrain : tous les joueurs de l'équipe qui ne sont pas sur le terrain
 function TeamSheet({ teamId, players }: TeamSheetProps) {
     const [teamPlayers, setTeamPlayers] = useState<TeamPlayer[]>([]);
     const [error, setError] = useState("");
@@ -23,10 +23,8 @@ function TeamSheet({ teamId, players }: TeamSheetProps) {
             .catch(() => setError("Les remplaçants n'ont pas pu être chargés."));
     }, [teamId]);
 
-    // Entrés en jeu : ils ont commencé remplaçants, mais ils sont dans le match
-    const cameOn = players.filter((player) => player.role === "REMPLACANT");
-    // Sortis : ils ont commencé titulaires, mais ils n'ont plus de rond
-    const wentOff = players.filter((player) => player.role === "TITULAIRE" && player.slot === null);
+    // Sortis : ils sont dans le match, mais ils n'ont plus de rond
+    const wentOff = players.filter((player) => player.slot === null);
     // Sur le banc : ils sont dans l'équipe, mais pas dans le match
     const bench = teamPlayers.filter((teamPlayer) => !players.some((player) => player.playerId === teamPlayer.id));
 
@@ -35,10 +33,10 @@ function TeamSheet({ teamId, players }: TeamSheetProps) {
             <h2>Remplaçants</h2>
             {error && <p className="message-error" role="alert">{error}</p>}
             <ul>
-                {cameOn.map((player) => (
+                {wentOff.map((player) => (
                     <li key={player.playerId}>
                         {player.firstName} {player.lastName}
-                        <span className="came-on" role="img" aria-label="Entré en jeu">⇄</span>
+                        <span className="came-off" role="img" aria-label="Sorti du terrain">⇄</span>
                         <span className="team-sheet-info">{player.rating.toLocaleString("fr-BE")}</span>
                     </li>
                 ))}
@@ -49,22 +47,7 @@ function TeamSheet({ teamId, players }: TeamSheetProps) {
                     </li>
                 ))}
             </ul>
-
-            {wentOff.length > 0 && (
-                <>
-                    <h2>Sortis</h2>
-                    <ul>
-                        {wentOff.map((player) => (
-                            <li key={player.playerId}>
-                                <li key={player.playerId}>
-                                    {player.firstName} {player.lastName}
-                                    <span className="team-sheet-info">{player.rating.toLocaleString("fr-BE")}</span>
-                                </li>
-                            </li>
-                        ))}
-                    </ul>
-                </>
-            )}
+            {!error && wentOff.length === 0 && bench.length === 0 && <p>Aucun remplaçant.</p>}
         </section>
     );
 }
