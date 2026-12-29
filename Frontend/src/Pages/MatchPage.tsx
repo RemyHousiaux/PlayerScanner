@@ -29,6 +29,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
     const [side, setSide] = useState<"home" | "away">("home"); // l'équipe affichée
     const [selectedSlot, setSelectedSlot] = useState<number | null>(null); // le rond cliqué
     const [replacing, setReplacing] = useState(false);// vrai si le coach a cliqué sur « Remplacer »
+    const [sending, setSending] = useState(false); // vrai pendant l'envoi d'une action
 
     useEffect(() => {
         fetch(`/api/matches/${matchId}`)
@@ -77,6 +78,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
 
     async function handleAddAction(playerId: number, actionType: ActionType) {
         setError("");
+        setSending(true);
         try {
             const result = await addAction(matchId, playerId, actionType);
             if ("error" in result) {
@@ -87,11 +89,14 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
             setSelectedSlot(null);
         } catch {
             setError("Le serveur ne répond pas. Réessaie dans un instant.");
+        }finally {
+            setSending(false);
         }
     }
 
     async function handleDeleteAction(actionId: number){
         setError("");
+        setSending(true);
         try {
             const result = await deleteAction(matchId,actionId);
             if ("error" in result) {
@@ -102,6 +107,8 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
             setSelectedSlot(null);
         } catch {
             setError("Le serveur ne répond pas. Réessaie dans un instant.")
+        }finally {
+            setSending(false);
         }
     }
 
@@ -149,7 +156,11 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
 
             <main className="match">
                 <div className="match-info">
+
                     <h1 className="match-title">{match.homeTeam.name} – {match.awayTeam.name}</h1>
+                    {match.status !== "PROGRAMME" && (
+                        <p className="match-score">{match.homeScore} – {match.awayScore}</p>
+                    )}
                     <p>
                         {new Date(match.matchDate).toLocaleString("fr-BE", { dateStyle: "long", timeStyle: "short" })}
                         {" · "}
@@ -220,6 +231,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                 <PlayerActions
                     player={selectedPlayer}
                     error={error}
+                    sending={sending}
                     onAdd={(actionType) => handleAddAction(selectedPlayer.playerId, actionType)}
                     onDelete={handleDeleteAction}
                     onReplace={() => setReplacing(true)}

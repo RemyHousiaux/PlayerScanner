@@ -2,6 +2,7 @@ package org.example.Service;
 
 import org.example.Enums.ActionType;
 import org.example.Enums.MatchStatus;
+import org.example.Exception.BadRequestException;
 import org.example.Exception.ConflictException;
 import org.example.Exception.ForbiddenException;
 import org.example.Exception.NotFoundException;
@@ -125,6 +126,36 @@ public class PlayerStatServiceTest {
         assertThrows(ConflictException.class, () -> playerStatService.deleteAction(57L, 1L));
         verify(playerStatRepository, never()).delete(any());
     }
+
+    @Test
+    void addAction_goalConcededByGoalkeeper_savesTheAction() {
+        MatchPlayer goalkeeper = matchPlayerCoachedByUser1();
+        goalkeeper.setSlot(1);
+        when(matchPlayerRepository.findFirstByMatchIdAndPlayerId(10L, 20L)).thenReturn(Optional.of(goalkeeper));
+
+        playerStatService.addAction(10L, 20L, ActionType.GOAL_CONCEDE, 1L);
+
+        verify(playerStatRepository).save(any());
+    }
+
+    @Test
+    void addAction_goalConcededByAnotherPlayer_throwsBadRequest() {
+        MatchPlayer defender = matchPlayerCoachedByUser1();
+        defender.setSlot(3);
+        when(matchPlayerRepository.findFirstByMatchIdAndPlayerId(10L, 20L)).thenReturn(Optional.of(defender));
+
+        assertThrows(BadRequestException.class, () -> playerStatService.addAction(10L, 20L, ActionType.GOAL_CONCEDE, 1L));
+        verify(playerStatRepository, never()).save(any());
+    }
+
+    @Test
+    void addAction_goalConcededByUnplacedPlayer_throwsBadRequest() {
+        when(matchPlayerRepository.findFirstByMatchIdAndPlayerId(10L, 20L)).thenReturn(Optional.of(matchPlayerCoachedByUser1()));
+
+        assertThrows(BadRequestException.class, () -> playerStatService.addAction(10L, 20L, ActionType.GOAL_CONCEDE, 1L));
+        verify(playerStatRepository, never()).save(any());
+    }
+
 
 
 }

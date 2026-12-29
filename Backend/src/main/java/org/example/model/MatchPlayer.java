@@ -68,4 +68,10 @@ public class MatchPlayer {
     public void setRole(MatchPlayerRole role) {
         this.role = role;
     }
+
+    // Le rond 1 est toujours celui du gardien (voir la formation dans Pitch.tsx)
+    public boolean isGoalkeeper() {
+        return slot != null && slot == 1;
+    }
+
 }

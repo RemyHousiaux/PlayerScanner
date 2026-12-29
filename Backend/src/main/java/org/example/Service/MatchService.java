@@ -77,8 +77,11 @@ public class MatchService {
         List<PlayerInMatch> players = matchPlayerRepository.findMatchLineUpByMatchId(matchId).stream().map(matchPlayer -> toPlayerInMatch(matchPlayer, matchStats)).toList();
         MatchTeam homeTeam = toMatchTeam(match.getHomeTeam());
         MatchTeam awayTeam = toMatchTeam(match.getAwayTeam());
+        int homeScore = ScoreCalculator.countGoals(match.getHomeTeam(), matchStats);
+        int awayScore = ScoreCalculator.countGoals(match.getAwayTeam(), matchStats);
 
-        return new MatchResponse(match.getId(), homeTeam, awayTeam, players, match.getMatchDate(), match.getStatus());
+        return new MatchResponse(match.getId(), homeTeam, awayTeam, homeScore, awayScore, players, match.getMatchDate(), match.getStatus());
+
     }
 
     // Place un joueur dans un rond du terrain. S'il y avait déjà quelqu'un, il est remplacé.

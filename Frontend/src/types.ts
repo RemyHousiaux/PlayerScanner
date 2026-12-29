@@ -1,3 +1,6 @@
+// Chaque interface doit avoir les mêmes noms de champs que son DTO Java (dossier Backend/.../org/example/dto),
+// sinon le champ vaut undefined dans la page.
+
 export type MatchPlayerRole = "TITULAIRE" | "REMPLACANT";
 
 export type MatchStatus =
@@ -11,20 +14,20 @@ export type MatchStatus =
 export type StatusChange = "start" | "end" | "resume" | "pause";
 
 
-// Même forme que le record Java CurrentUser
+// DTO Java : dto/Auth/CurrentUser
 export interface CurrentUser {
     username: string; // nom affiché, plusieurs personnes peuvent avoir le même
     coachedTeamIds: number[]; // les équipes que l'utilisateur a le droit de modifier
 }
 
-// Doit avoir les mêmes noms de champs que le record Java RegisterRequest
+// DTO Java : dto/Auth/RegisterRequest
 export interface RegisterRequest {
     username: string;
     email: string;
     password: string;
 }
 
-// Doit avoir les mêmes noms de champs que le record Java CreateMatchRequest.
+// DTO Java : dto/Match/CreateMatchRequest
 // L'adversaire est donné d'une seule des deux façons : opponentTeamId OU opponentName.
 export interface CreateMatchRequest {
     teamId: number;          // l'équipe du coach
@@ -34,17 +37,20 @@ export interface CreateMatchRequest {
     matchDate: string;       // ex. "2026-12-22T16:30"
 }
 
+// DTO Java : dto/Club/ClubSummary
 export interface ClubSummary {
     id: number;
     name: string;
 }
 
 
+// DTO Java : dto/Team/TeamName
 export interface Team {
     id: number;
     name: string;
 }
 
+// DTO Java : dto/Team/TeamMatch
 export interface TeamMatch {
     id: number;
     homeTeamName: string;
@@ -53,6 +59,7 @@ export interface TeamMatch {
     status: MatchStatus;
 }
 
+// DTO Java : dto/Match/PlayerInMatch
 export interface PlayerInMatch {
     playerId: number;
     teamId: number;
@@ -64,6 +71,7 @@ export interface PlayerInMatch {
     actions: PlayerAction[];
 }
 
+// DTO Java : dto/Team/TeamPlayer
 export interface TeamPlayer {
     id: number;
     firstName: string;
@@ -71,20 +79,21 @@ export interface TeamPlayer {
     position: string | null;
 }
 
-// Doit avoir les mêmes noms de champs que le record Java CreatePlayerRequest
+// DTO Java : dto/Team/CreatePlayerRequest
 export interface CreatePlayerRequest {
     firstName: string;
     lastName: string;
     position: string | null; // nom de l'enum PositionOnField, ex. "MILIEU"
 }
 
-// Même forme que le record Java MatchTeam
+// DTO Java : dto/Match/MatchTeam
 export interface MatchTeam {
     id: number;
     name: string;
     ghost: boolean; // adversaire hors PlayerScanner : sa composition reste vide
 }
 
+// DTO Java : dto/Match/MatchResponse
 export interface Match {
     id: number;
     homeTeam: MatchTeam;
@@ -92,6 +101,8 @@ export interface Match {
     players: PlayerInMatch[];
     matchDate: string;
     status: MatchStatus;
+    homeScore: number;
+    awayScore: number;
 }
 
 export type ActionType =
@@ -106,7 +117,7 @@ export type ActionType =
     | "CARTON_ROUGE";
 
 
-// Même forme que le record Java PlayerAction
+// DTO Java : dto/Match/PlayerAction
 export interface PlayerAction {
     id: number;
     label: string; // ex. "But"
