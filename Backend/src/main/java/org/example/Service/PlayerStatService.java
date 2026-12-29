@@ -2,6 +2,7 @@ package org.example.Service;
 
 import org.example.Enums.ActionType;
 import org.example.Enums.MatchStatus;
+import org.example.Exception.BadRequestException;
 import org.example.Exception.ConflictException;
 import org.example.Exception.ForbiddenException;
 import org.example.Exception.NotFoundException;
@@ -38,6 +39,9 @@ public class PlayerStatService {
             throw new ForbiddenException("Vous n'êtes pas le coach de cette équipe");
         }
         checkMatchHasStarted(matchPlayer.getMatch());
+        if (actionType == ActionType.GOAL_CONCEDE && !matchPlayer.isGoalkeeper()){
+            throw new BadRequestException("Seul le gardien peut concéder un goal");
+        }
         PlayerStat stat = new PlayerStat();
         stat.setMatch(matchPlayer.getMatch());
         stat.setPlayer(matchPlayer.getPlayer());
