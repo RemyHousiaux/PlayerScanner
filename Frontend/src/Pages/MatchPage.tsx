@@ -162,7 +162,13 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                         </button>
                     )}
 
-                    {canManageMatch && match.status === "FINI" && (
+                    {canManageMatch && match.status === "EN_COURS" && (
+                        <button type="button" className="button-quiet" onClick={() => handleChangeStatus(matchId, "pause")}>
+                            Mi-temps
+                        </button>
+                    )}
+
+                    {canManageMatch && (match.status === "FINI" || match.status === "MI_TEMPS") && (
                         <button type="button" className="button-quiet" onClick={() => handleChangeStatus(matchId, "resume")}>
                             Reprendre le match
                         </button>

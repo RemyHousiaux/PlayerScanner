@@ -157,6 +157,7 @@ const statusErrors: Record<StatusChange, string> = {
     start: "Le match n'a pas pu être démarré. Réessaie.",
     end: "Le match n'a pas pu être terminé. Réessaie.",
     resume: "Le match n'a pas pu être repris. Réessaie.",
+    pause: "Le match n'a pas pu être mis en pause. Réessaie.",
 };
 
 // Démarre, termine ou reprend un match. Renvoie le match à jour, ou le message à afficher si le backend refuse.
