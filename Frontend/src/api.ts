@@ -116,7 +116,7 @@ export async function createMatch(request: CreateMatchRequest): Promise<{ matchI
         body: JSON.stringify(request),
     });
     if (!response.ok) {
-        return { error: writeErrorMessage(response, "Le match n'a pas pu être créé. Vérifie les informations et réessaie.") };
+        return { error: await readWriteError(response, "Le match n'a pas pu être créé. Vérifie les informations et réessaie.") };
     }
     const createdMatch = (await response.json()) as { id: number };
     return { matchId: createdMatch.id };
