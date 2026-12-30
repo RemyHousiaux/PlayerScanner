@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import PlayerActions from "../PlayerActions";
 import OpponentPicker from "../OpponentPicker";
-import {addAction, changeMatchStatus, deleteAction, fetchWithCsrf, linkOpponent, writeErrorMessage} from "../api";
+import {addAction, changeMatchStatus, deleteAction, fetchWithCsrf, linkOpponent, writeErrorMessage, fetchMatch} from "../api";
 import type {ActionType, Match, MatchStatus, StatusChange} from "../types";
 import Pitch from "../Pitch";
 import TeamSheet from "../TeamSheet";
@@ -36,13 +36,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
     const [sending, setSending] = useState(false); // vrai pendant l'envoi d'une action
 
     useEffect(() => {
-        fetch(`/api/matches/${matchId}`)
-            .then((response) => {
-                if (!response.ok) {
-                    throw new Error(`Erreur ${response.status}`);
-                }
-                return response.json();
-            })
+        fetchMatch(matchId)
             .then((data: Match) => {
                 setMatch(data);
                 // Un coach qui joue à l'extérieur voit d'abord sa propre équipe
@@ -54,6 +48,27 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
         // coachedTeamIds n'est lu qu'au chargement : changer de compte ne recharge pas le match
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [matchId]);
+
+// Tant que la page est affichée, on redemande le match au backend toutes les 15 secondes
+    useEffect(() => {
+        if (!match) return;
+
+        let outdated = false; // vrai si le match a changé pendant qu'on attendait la réponse
+        const timer = setInterval(() => {
+            if (document.hidden) return; // onglet caché : inutile de demander
+            fetchMatch(match.id)
+                .then((data) => {
+                    if (!outdated) setMatch(data);
+                })
+                .catch(() => {}); // pas de réseau : on réessaie au prochain tour
+        }, 15000);
+
+        return () => {
+            outdated = true;
+            clearInterval(timer);
+        };
+    }, [match]);
+
 
     if (!match) {
         return (
