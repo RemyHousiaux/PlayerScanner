@@ -122,6 +122,15 @@ export async function createMatch(request: CreateMatchRequest): Promise<{ matchI
     return { matchId: createdMatch.id };
 }
 
+// Charge un match : équipes, joueurs, score et statut
+export async function fetchMatch(matchId: number): Promise<Match> {
+    const response = await fetch(`/api/matches/${matchId}`);
+    if (!response.ok) {
+        throw new Error(`Erreur ${response.status}`);
+    }
+    return (await response.json()) as Match;
+}
+
 export async function addAction(
     matchId: number,
     playerId: number,
