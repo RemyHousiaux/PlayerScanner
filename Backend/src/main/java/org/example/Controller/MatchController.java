@@ -79,5 +79,12 @@ public class MatchController {
         return ResponseEntity.ok(matchService.pauseMatch(matchId, user.getId()));
     }
 
+    @PutMapping("/{matchId}/opponent")
+    public ResponseEntity<MatchResponse> linkOpponent(
+            @PathVariable Long matchId,
+            @Valid @RequestBody LinkOpponentRequest request,
+            @AuthenticationPrincipal AppUserDetails user) {
+        return ResponseEntity.ok(matchService.linkOpponent(matchId, request.teamId(), user.getId()));
+    }
 
 }

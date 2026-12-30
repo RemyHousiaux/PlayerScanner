@@ -199,6 +199,37 @@ public class MatchService {
         return getMatchById(matchId);
     }
 
+    // Remplace l'adversaire fantôme par une vraie équipe. Seulement avant le match : après, le score changerait
+    @Transactional
+    public MatchResponse linkOpponent(Long matchId, Long opponentTeamId, Long userId){
+        Match match = findMatchAsCoach(matchId, userId);
+        if (match.getStatus() != MatchStatus.PROGRAMME){
+            throw new ConflictException("Le match est déjà lancé. Tu ne peux plus changer d'adversaire.");
+        }
+        boolean ghostAtHome = match.getHomeTeam().isGhost();
+        Team ghost = ghostAtHome ? match.getHomeTeam() : match.getAwayTeam();
+        Team myTeam = ghostAtHome ? match.getAwayTeam() : match.getHomeTeam();
+
+        if (!ghost.isGhost()){
+            throw new ConflictException("L'adversaire est déjà une équipe de PlayerScanner");
+        }
+        Team opponent = teamRepository.findById(opponentTeamId).orElseThrow(() -> new NotFoundException("Équipe adverse introuvable avec l'id : " + opponentTeamId));
+        if (opponent.isGhost() || opponentTeamId.equals(myTeam.getId())){
+            throw new BadRequestException("Cette équipe ne peut pas être l'adversaire");
+        }
+        if (matchAlreadyExists(myTeam.getId(), opponentTeamId, match.getMatchDate())) {
+            throw new ConflictException("Un match entre ces deux équipes existe déjà ce jour-là. Tu le trouveras dans les matchs de ton équipe.");
+        }
+        if (ghostAtHome){
+            match.setHomeTeam(opponent);
+        }else {
+            match.setAwayTeam(opponent);
+        }
+        matchRepository.save(match);
+        teamRepository.delete(ghost); // plus aucun match ne l'utilise
+        return getMatchById(matchId);
+    }
+
     // Renvoie le match si l'utilisateur coache l'une des deux équipes, sinon lance une exception
     private Match findMatchAsCoach(Long matchId, Long userId) {
         Match match = matchRepository.findMatchWithTeamsById(matchId).orElseThrow(() -> new NotFoundException("Match introuvable avec l'id : " + matchId));
