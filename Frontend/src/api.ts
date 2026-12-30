@@ -152,6 +152,22 @@ export async function deleteAction(
 }
 
 
+// Remplace l'adversaire fantôme par une vraie équipe. Renvoie le match à jour, ou le message à afficher si le backend refuse.
+export async function linkOpponent(
+    matchId: number,
+    teamId: number,
+): Promise<{ match: Match } | { error: string }> {
+    const response = await fetchWithCsrf(`/api/matches/${matchId}/opponent`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ teamId }),
+    });
+    if (!response.ok) {
+        return { error: await readWriteError(response, "L'adversaire n'a pas pu être changé. Réessaie.") };
+    }
+    return { match: (await response.json()) as Match };
+}
+
 
 const statusErrors: Record<StatusChange, string> = {
     start: "Le match n'a pas pu être démarré. Réessaie.",

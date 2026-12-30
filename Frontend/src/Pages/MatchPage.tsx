@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import PlayerActions from "../PlayerActions";
-import {addAction, changeMatchStatus, deleteAction, fetchWithCsrf, writeErrorMessage} from "../api";
+import OpponentPicker from "../OpponentPicker";
+import {addAction, changeMatchStatus, deleteAction, fetchWithCsrf, linkOpponent, writeErrorMessage} from "../api";
 import type {ActionType, Match, MatchStatus, StatusChange} from "../types";
 import Pitch from "../Pitch";
 import TeamSheet from "../TeamSheet";
@@ -31,6 +32,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
     const [selectedSlot, setSelectedSlot] = useState<number | null>(null); // le rond cliqué
     const [selectedPlayerId, setSelectedPlayerId] = useState<number | null>(null); // le joueur sorti cliqué
     const [replacing, setReplacing] = useState(false);// vrai si le coach a cliqué sur « Remplacer »
+    const [linking, setLinking] = useState(false); // vrai si la fenêtre « Relier à la vraie équipe » est ouverte
     const [sending, setSending] = useState(false); // vrai pendant l'envoi d'une action
 
     useEffect(() => {
@@ -65,6 +67,8 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
     const team = side === "home" ? match.homeTeam : match.awayTeam;
     const canEdit = coachedTeamIds.includes(team.id); // dépend de l'équipe affichée : on ne touche pas à l'adversaire
     const canManageMatch = coachedTeamIds.includes(match.homeTeam.id) || coachedTeamIds.includes(match.awayTeam.id);
+    const ghostTeam = [match.homeTeam, match.awayTeam].find((candidate) => candidate.ghost); // undefined s'il n'y en a pas
+    const myTeamId = match.homeTeam.ghost ? match.awayTeam.id : match.homeTeam.id;
     const playersInMatch = match.players.filter((player) => player.teamId === team.id);
     const placedPlayers = playersInMatch.filter((player) => player.slot !== null);
 
@@ -144,6 +148,30 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
         }
     }
 
+    function openLinking() {
+        setError("");
+        setLinking(true);
+    }
+
+    async function handleLinkOpponent(teamId: number) {
+        setError("");
+        setSending(true);
+        try {
+            const result = await linkOpponent(matchId, teamId);
+            if ("error" in result) {
+                setError(result.error);
+                return;
+            }
+            setMatch(result.match); // la vraie équipe remplace le fantôme
+            setLinking(false);
+        } catch {
+            setError("Le serveur ne répond pas. Réessaie dans un instant.");
+        } finally {
+            setSending(false);
+        }
+    }
+
+
     // playerId = le joueur à mettre dans le rond, ou null pour vider le rond
     async function updateSlot(playerId: number | null) {
         const url = `/api/matches/${matchId}/teams/${team.id}/lineup/${selectedSlot}`;
@@ -184,6 +212,12 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                         {" · "}
                         {statusLabels[match.status]}
                     </p>
+
+                    {canManageMatch && match.status === "PROGRAMME" && ghostTeam && (
+                        <button type="button" className="button-quiet" onClick={openLinking}>
+                            Relier à la vraie équipe
+                        </button>
+                    )}
 
                     {canManageMatch && match.status === "PROGRAMME" && (
                         <button type="button" className="button-quiet" onClick={() => handleChangeStatus(matchId, "start")}>
@@ -240,6 +274,17 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                     {!team.ghost && <TeamSheet key={team.id} teamId={team.id} players={playersInMatch} canEdit={canEdit} onPlayerClick={openPlayer} />}
                 </div>
             </main>
+
+            {linking && ghostTeam && (
+                <OpponentPicker
+                    myTeamId={myTeamId}
+                    ghostName={ghostTeam.name}
+                    error={error}
+                    sending={sending}
+                    onPick={handleLinkOpponent}
+                    onClose={() => setLinking(false)}
+                />
+            )}
 
             {selectedPlayer && !replacing && (
                 <PlayerActions
