@@ -13,6 +13,7 @@ import org.example.repository.*;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -55,6 +56,10 @@ public class MatchService {
                 throw new BadRequestException("Une équipe ne peut pas jouer contre elle-même");
             }
             opponent = teamRepository.findById(request.opponentTeamId()).orElseThrow(() -> new NotFoundException("Équipe adverse introuvable avec l'id : " + request.opponentTeamId()));
+            if (matchAlreadyExists(request.teamId(), request.opponentTeamId(), request.matchDate())) {
+                throw new ConflictException("Un match entre ces deux équipes existe déjà ce jour-là. Tu le trouveras dans les matchs de ton équipe.");
+            }
+
         } else {
             opponent = teamRepository.save(Team.ghost(request.opponentName().strip()));
         }
@@ -231,6 +236,19 @@ public class MatchService {
             matchPlayerRepository.save(matchPlayer);
         }
     }
+
+    // Vrai si ces deux équipes ont déjà un match ce jour-là, peu importe l'heure et qui reçoit
+    private boolean matchAlreadyExists(Long teamId, Long opponentId, LocalDateTime matchDate) {
+        for (Match match : matchRepository.findMatchesForTeam(teamId)) {
+            boolean sameOpponent = opponentId.equals(match.getHomeTeam().getId()) || opponentId.equals(match.getAwayTeam().getId());
+            boolean sameDay = match.getMatchDate().toLocalDate().equals(matchDate.toLocalDate());
+            if (sameOpponent && sameDay) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 
     private boolean isInSlot(MatchPlayer matchPlayer, Long teamId, int slot) {
         return matchPlayer.getSlot() != null

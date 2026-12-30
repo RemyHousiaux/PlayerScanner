@@ -1,6 +1,7 @@
 package org.example.Service;
 
 import org.example.Exception.BadRequestException;
+import org.example.Exception.ConflictException;
 import org.example.Exception.ForbiddenException;
 import org.example.Exception.NotFoundException;
 import org.example.dto.Match.CreateMatchRequest;
@@ -19,6 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -159,4 +161,36 @@ class CreateMatchTest {
         assertThrows(BadRequestException.class,
                 () -> matchService.createMatch(new CreateMatchRequest(1L, true, null, "   ", date), 1L));
     }
+
+    // L'équipe 2 a déjà créé un match contre l'équipe 1, à cette date
+    private void existingMatchOn(LocalDateTime existingDate) {
+        Team myTeam = teamCoachedByUser1();
+        myTeam.setId(1L);
+        Team opponent = new Team();
+        opponent.setId(2L);
+        when(teamRepository.findById(1L)).thenReturn(Optional.of(myTeam));
+        when(teamRepository.findById(2L)).thenReturn(Optional.of(opponent));
+        when(matchRepository.findMatchesForTeam(1L)).thenReturn(List.of(new Match(opponent, myTeam, existingDate)));
+    }
+
+    @Test
+    void createMatch_sameTeamsSameDay_throwsConflict() {
+        existingMatchOn(date.plusHours(2)); // même jour, autre heure
+
+        assertThrows(ConflictException.class,
+                () -> matchService.createMatch(new CreateMatchRequest(1L, true, 2L, null, date), 1L));
+
+        verify(matchRepository, never()).save(any());
+    }
+
+    @Test
+    void createMatch_sameTeamsAnotherDay_isCreated() {
+        existingMatchOn(date.plusDays(7)); // même jour de la semaine, mais une semaine plus tard
+        when(matchRepository.save(any(Match.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        matchService.createMatch(new CreateMatchRequest(1L, true, 2L, null, date), 1L);
+
+        verify(matchRepository).save(any(Match.class));
+    }
+
 }
