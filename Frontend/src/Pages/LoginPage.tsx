@@ -28,13 +28,13 @@ function LoginPage({ onCancel, onRegisterClick, onLoggedIn }: LoginPageProps) {
         setLoading(true);
 
         try {
-            const user = await login(email.trim(), password);
-            if (user === null) {
-                setError("Email ou mot de passe incorrect.");
+            const result = await login(email.trim(), password);
+            if ("error" in result) {
+                setError(result.error);
                 setPassword("");
                 return;
             }
-            onLoggedIn(user);
+            onLoggedIn(result.user);
         } catch {
             setError("La connexion n'a pas pu aboutir. Réessaie dans un instant.");
         } finally {

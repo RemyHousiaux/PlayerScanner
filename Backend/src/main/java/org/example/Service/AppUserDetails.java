@@ -13,8 +13,9 @@ public class AppUserDetails extends org.springframework.security.core.userdetail
     private final Long id;
     private final String displayName;
 
-    public AppUserDetails(User user) {
-        super(user.getEmail(), user.getPasswordHash(), AuthorityUtils.createAuthorityList("ROLE_" + user.getRole().name()));
+    // blocked = trop de mots de passe faux : Spring refuse alors la connexion sans regarder le mot de passe
+    public AppUserDetails(User user, boolean blocked) {
+        super(user.getEmail(), user.getPasswordHash(), true, true, true, !blocked, AuthorityUtils.createAuthorityList("ROLE_" + user.getRole().name()));
         this.id = user.getId();
         this.displayName = user.getUsername();
     }
