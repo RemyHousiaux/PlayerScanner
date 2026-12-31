@@ -55,6 +55,9 @@ public class TeamController {
         //.ok est pour un code 200 en mode ça a marché.
     }
 
-
-
+    @DeleteMapping("/team/{teamId}")
+    public ResponseEntity<Void> deleteTeam(@PathVariable Long teamId, @AuthenticationPrincipal AppUserDetails user){
+        teamService.deleteTeam(teamId, user.getId());
+        return ResponseEntity.noContent().build();
+    }
 }

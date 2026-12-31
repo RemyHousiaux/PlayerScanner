@@ -226,7 +226,9 @@ public class MatchService {
             match.setAwayTeam(opponent);
         }
         matchRepository.save(match);
-        teamRepository.delete(ghost); // plus aucun match ne l'utilise
+        if (matchRepository.findMatchesForTeam(ghost.getId()).isEmpty()){
+            teamRepository.delete(ghost);
+        }
         return getMatchById(matchId);
     }
 
