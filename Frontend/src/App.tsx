@@ -45,6 +45,14 @@ function App() {
         setPage("team");
     }
 
+    function handleTeamDeleted(deletedTeamId: number) {
+        setUser((current) => current && { ...current, coachedTeamIds: current.coachedTeamIds.filter((id) => id !== deletedTeamId) });
+        setTeam(null);
+        setClub(null); // le club a peut-être disparu avec sa dernière équipe
+        setPage("home");
+    }
+
+
     // La connexion ou l'inscription remplace l'écran sans changer `page` : après, on revient où on était
     if (authScreen === "login") {
         return (
@@ -94,7 +102,7 @@ function App() {
 
     if (page === "team" && team !== null){
         return (
-        <TeamPage accountMenu={accountMenu} team={team} canEdit={coachedTeamIds.includes(team.id)} onBack={() => setPage("club")} onMatchSelected={(clickedMatchId) => {setMatchId(clickedMatchId); setPage("match")}} onCreateMatch={() => setPage("create")}>
+        <TeamPage accountMenu={accountMenu} team={team} canEdit={coachedTeamIds.includes(team.id)} onBack={() => setPage("club")} onMatchSelected={(clickedMatchId) => {setMatchId(clickedMatchId); setPage("match")}} onCreateMatch={() => setPage("create")} onDeleted={() => handleTeamDeleted(team.id)}>
         </TeamPage>
         )
     }

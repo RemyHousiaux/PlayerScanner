@@ -184,6 +184,18 @@ export async function linkOpponent(
 }
 
 
+// Supprime une équipe. Renvoie le message à afficher si le backend refuse, ou null si c'est fait.
+export async function deleteTeam(teamId: number): Promise<string | null> {
+    const response = await fetchWithCsrf(`/api/clubs/team/${teamId}`, {
+        method: "DELETE",
+    });
+    if (!response.ok) {
+        return await readWriteError(response, "L'équipe n'a pas pu être supprimée. Réessaie.");
+    }
+    return null;
+}
+
+
 const statusErrors: Record<StatusChange, string> = {
     start: "Le match n'a pas pu être démarré. Réessaie.",
     end: "Le match n'a pas pu être terminé. Réessaie.",

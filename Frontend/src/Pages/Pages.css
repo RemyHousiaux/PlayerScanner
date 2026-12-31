@@ -504,6 +504,30 @@
   margin: 0 0 16px;
 }
 
+/* Supprimer l'équipe : tout en bas, sous les deux colonnes, loin des boutons de tous les jours */
+.team-delete {
+  grid-column: 1 / -1;
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.page .button-danger {
+  border-color: #ffb4a6;
+  background: transparent;
+  color: #ffb4a6;
+}
+
+.page .button-danger:hover {
+  background: #ffb4a6;
+  color: var(--ink);
+}
+
+.page .button-danger:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 /* --- Téléphone et petite tablette --- */
 
 @media (max-width: 760px) {

@@ -1,4 +1,4 @@
-import { fetchWithCsrf, writeErrorMessage } from "../api";
+import { deleteTeam, fetchWithCsrf, writeErrorMessage } from "../api";
 import type {CreatePlayerRequest, Team, TeamMatch, TeamPlayer} from "../types";
 import { findFormError } from "../formValidation";
 import PageHeader from "../PageHeader";
@@ -27,9 +27,10 @@ type TeamPageProps = {
     onBack: () => void;
     onMatchSelected: (matchId: number) => void;
     onCreateMatch: () => void;
+    onDeleted: () => void;
 };
 
-function TeamPage({ accountMenu, team, canEdit, onBack, onMatchSelected, onCreateMatch }: TeamPageProps) {
+function TeamPage({ accountMenu, team, canEdit, onBack, onMatchSelected, onCreateMatch, onDeleted }: TeamPageProps) {
     const [matches, setMatches] = useState<TeamMatch[] | null>(null);
     const [error, setError] = useState("");
     const [players, setPlayers] = useState<TeamPlayer[] | null>(null);
@@ -39,6 +40,8 @@ function TeamPage({ accountMenu, team, canEdit, onBack, onMatchSelected, onCreat
     const [position, setPosition] = useState("");   // "" = pas de position choisie
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState("");
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
 
     // Va chercher les matchs de l'équipe
     useEffect(() => {
@@ -106,6 +109,29 @@ function TeamPage({ accountMenu, team, canEdit, onBack, onMatchSelected, onCreat
             setFormError("Le serveur ne répond pas. Réessaie dans un instant.");
         }finally {
             setSaving(false);
+        }
+    }
+
+    async function handleDelete() {
+        const confirmed = window.confirm(
+            `Supprimer ${team.name}, ses joueurs et leurs notes ? Si c'est la dernière équipe du club, le club sera supprimé aussi. Tu ne pourras pas revenir en arrière.`
+        );
+        if (!confirmed) {
+            return;
+        }
+        setDeleteError("");
+        setDeleting(true);
+        try {
+            const error = await deleteTeam(team.id);
+            if (error !== null) {
+                setDeleteError(error);
+                return;
+            }
+            onDeleted();
+        } catch {
+            setDeleteError("Le serveur ne répond pas. Réessaie dans un instant.");
+        } finally {
+            setDeleting(false);
         }
     }
 
@@ -184,6 +210,15 @@ function TeamPage({ accountMenu, team, canEdit, onBack, onMatchSelected, onCreat
                         </form>
                     )}
                 </section>
+
+                {canEdit && (
+                    <div className="team-delete">
+                        <button type="button" className="button-danger" disabled={deleting} onClick={handleDelete}>
+                            {deleting ? "Suppression…" : "Supprimer l'équipe"}
+                        </button>
+                        {deleteError && <p className="message-error" role="alert">{deleteError}</p>}
+                    </div>
+                )}
             </main>
         </div>
     );
