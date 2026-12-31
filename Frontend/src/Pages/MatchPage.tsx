@@ -49,7 +49,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [matchId]);
 
-// Tant que la page est affichée, on redemande le match au backend toutes les 15 secondes
+// Tant que la page est affichée, on redemande le match au backend toutes les 5 secondes
     useEffect(() => {
         if (!match) return;
 
@@ -61,7 +61,7 @@ function MatchPage({ accountMenu, matchId, coachedTeamIds, onBack }: MatchPagePr
                     if (!outdated) setMatch(data);
                 })
                 .catch(() => {}); // pas de réseau : on réessaie au prochain tour
-        }, 15000);
+        }, 5000);
 
         return () => {
             outdated = true;
