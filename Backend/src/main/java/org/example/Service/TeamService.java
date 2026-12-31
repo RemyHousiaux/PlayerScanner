@@ -104,6 +104,43 @@ public class TeamService {
     }
 
 
+    @Transactional
+    public void deleteTeam(Long teamId, Long userId){
+        Team team = teamRepository.findById(teamId).orElseThrow(() -> new NotFoundException(" Team not found: " + teamId));
+        if (!team.isCoachedBy(userId)){
+            throw new ForbiddenException("Vous n'etes pas le coach de cette équipe");
+        }
+        Club club = team.getClub(); // gardé ici, car team.setClub(null) plus bas l'effacerait
+
+        boolean hasRealOpponent = false;
+        for (Match match : matchRepository.findMatchesForTeam(teamId)) {
+            Team opponent = match.getHomeTeam().getId().equals(teamId) ? match.getAwayTeam() : match.getHomeTeam();
+            if (opponent.isGhost()) {
+                matchRepository.delete(match);
+                // Un fantôme peut servir à plusieurs matchs : on le supprime seulement s'il ne sert plus
+                if (matchRepository.findMatchesForTeam(opponent.getId()).isEmpty()) {
+                    teamRepository.delete(opponent);
+                }
+            } else {
+                hasRealOpponent = true;
+            }
+        }
+
+        if (hasRealOpponent) {
+            // L'autre coach garde son match : l'équipe devient un fantôme
+            team.getPlayers().clear();
+            team.setCoach(null);
+            team.setClub(null);
+            teamRepository.save(team);
+        } else {
+            teamRepository.delete(team);
+        }
+
+        if (!teamRepository.existsByClubId(club.getId())){
+            clubRepository.delete(club);
+        }
+    }
+
 
     @Transactional
     public TeamPlayer addTeamPlayer(Long teamId, CreatePlayerRequest request, Long userId){

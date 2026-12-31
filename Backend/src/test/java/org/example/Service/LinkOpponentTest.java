@@ -108,4 +108,18 @@ class LinkOpponentTest {
 
         verify(teamRepository, never()).delete(any());
     }
+
+    @Test
+    void linkOpponent_ghostUsedByAnotherMatch_keepsTheGhost() {
+        when(teamRepository.findById(2L)).thenReturn(Optional.of(opponent));
+        when(matchRepository.findMatchesForTeam(1L)).thenReturn(List.of(match));
+        // Une équipe supprimée devient un fantôme, qui peut servir à plusieurs matchs
+        when(matchRepository.findMatchesForTeam(9L)).thenReturn(List.of(new Match(realTeam(3L), ghost, date)));
+
+        matchService.linkOpponent(5L, 2L, 1L);
+
+        assertSame(opponent, match.getAwayTeam());
+        verify(teamRepository, never()).delete(any());
+    }
+
 }
