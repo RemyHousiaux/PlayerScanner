@@ -38,11 +38,11 @@ function RegisterPage({ onCancel, onLoginClick, onRegistered }: RegisterPageProp
             accountCreated = true;
 
             // Le compte existe : on connecte tout de suite le coach, sans lui redemander son mot de passe
-            const user = await login(email.trim(), password);
-            if (user === null) {
+            const result = await login(email.trim(), password);
+            if ("error" in result) {
                 throw new Error("Connexion refusée après l'inscription");
             }
-            onRegistered(user);
+            onRegistered(result.user);
         } catch {
             setError(accountCreated
                 ? "Ton compte est créé, mais la connexion a échoué. Essaie de te connecter."

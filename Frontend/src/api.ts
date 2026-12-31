@@ -40,14 +40,19 @@ export async function fetchCurrentUser(): Promise<CurrentUser | null> {
     return (await response.json()) as CurrentUser;
 }
 
-// Renvoie l'utilisateur connecté, ou null si l'email ou le mot de passe est faux
-export async function login(email: string, password: string): Promise<CurrentUser | null> {
+// Renvoie l'utilisateur connecté, ou le message à afficher si le backend refuse
+export async function login(email: string, password: string): Promise<{ user: CurrentUser } | { error: string }> {
     const response = await fetchWithCsrf("/api/auth/login", {
         method: "POST",
         // URLSearchParams = format d'un formulaire HTML classique, celui que formLogin() attend (pas du JSON)
         body: new URLSearchParams({ email, password }),
     });
-    if (response.status === 401) return null;
+    if (response.status === 401) {
+        return { error: "Email ou mot de passe incorrect." };
+    }
+    if (response.status === 429) {
+        return { error: "Trop d'essais. Réessaie dans 15 minutes." };
+    }
     if (!response.ok) {
         throw new Error(`Erreur ${response.status}`);
     }
@@ -57,8 +62,9 @@ export async function login(email: string, password: string): Promise<CurrentUse
         // Mot de passe accepté mais session non reconnue : ce n'est pas une erreur de saisie
         throw new Error("Session absente après la connexion");
     }
-    return user;
+    return { user };
 }
+
 
 // Crée un compte coach. Renvoie null si tout va bien, sinon la raison du refus à afficher.
 export async function register(request: RegisterRequest): Promise<string | null> {
