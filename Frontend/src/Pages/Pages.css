@@ -247,6 +247,37 @@
   cursor: wait;
 }
 
+/* Les clubs trouvés, sous le champ de recherche */
+.search-status {
+  margin-top: 12px;
+}
+
+.club-results {
+  margin: 8px 0 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  list-style: none;
+}
+
+.club-results li + li {
+  border-top: 1px solid var(--line);
+}
+
+.page .club-results button {
+  width: 100%;
+  min-height: 48px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+}
+
+.page .club-results button:hover {
+  background: var(--line);
+}
+
 /* --- Terrain décoratif --- */
 
 .pitch-scan {
@@ -491,12 +522,6 @@
 .match-side-option input {
   margin: 0;
   accent-color: var(--accent);
-}
-
-.match-form-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
 }
 
 /* Le bouton "Créer un match" de la page équipe */

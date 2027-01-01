@@ -1,8 +1,8 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type ReactNode, type SubmitEvent } from "react";
 import PitchScan from "../PitchScan";
-import { fetchWithCsrf, readWriteError } from "../api";
+import { fetchWithCsrf, readWriteError} from "../api";
 import type { ClubSummary } from "../types";
-import { findFormError } from "../formValidation";
+import { useClubSearch } from "../useClubSearch";
 import PageHeader from "../PageHeader";
 import "./Pages.css";
 
@@ -15,49 +15,28 @@ type HomePageProps = {
 function HomePage({ accountMenu, isLoggedIn, onClubFound }: HomePageProps) {
     const [searchText, setSearchText] = useState("");
     const [error, setError] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [missingClub, setMissingClub] = useState(""); // le nom cherché, s'il n'existe pas encore
     const [creating, setCreating] = useState(false);
 
-    async function handleSearch(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault(); // Empêche le navigateur de recharger la page
-        const formError = findFormError(event.currentTarget);
-        if (formError !== null) {
-            setError(formError);
-            return;
-        }
-        const clubName = searchText.trim();
-        if (clubName === "") return;
+    const { results, searching, failed } = useClubSearch(searchText);
+    const alreadyExists = results?.clubs.some((club) => club.name.toLowerCase() === results.text.toLowerCase());
 
-        setError("");
-        setMissingClub("");
-        setLoading(true);
-
-        try {
-            // encodeURIComponent permet d'avoir des espaces dans le nom du club
-            const response = await fetch(`/api/clubs/search/${encodeURIComponent(clubName)}`);
-            if (response.status === 404) {
-                setMissingClub(clubName);
-                return;
-            }
-            if (!response.ok) {
-                throw new Error(`Erreur ${response.status}`);
-            }
-            onClubFound((await response.json()) as ClubSummary);
-        } catch {
-            setError("Le serveur ne répond pas. Réessaie dans un instant.");
-        } finally {
-            setLoading(false);
+    // Touche Entrée : ouvre le club s'il n'y en a qu'un
+    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault(); // empêche le navigateur de recharger la page
+        if (results?.clubs.length === 1) {
+            onClubFound(results.clubs[0]);
         }
     }
-    async function createClub() {
+
+
+    async function createClub(name: string) {
         setError("");
         setCreating(true);
         try {
             const response = await fetchWithCsrf("/api/clubs", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: missingClub }),
+                body: JSON.stringify({ name }),
             });
             if (!response.ok) {
                 setError(await readWriteError(response, "Le club n'a pas pu être créé. Réessaie."));
@@ -83,33 +62,47 @@ function HomePage({ accountMenu, isLoggedIn, onClubFound }: HomePageProps) {
                         Le coach encode, les supporters suivent les matches.
                     </p>
 
-                    <form className="search" noValidate onSubmit={handleSearch}>
+                    <form className="search" noValidate onSubmit={handleSubmit}>
                         <label htmlFor="club-search">Rechercher un club</label>
                         <div className="search-row">
                             <input
                                 id="club-search"
                                 placeholder="Ex. : RFC Bioul"
                                 autoComplete="off"
-                                required
+                                maxLength={100}
                                 value={searchText}
-                                onChange={(event) => setSearchText(event.target.value)}
+                                onChange={(event) => {
+                                    setSearchText(event.target.value);
+                                    setError("");
+                                }}
                             />
-                            <button type="submit" disabled={loading}>
-                                {loading ? "Recherche…" : "Chercher"}
-                            </button>
                         </div>
-                        {missingClub && (
+
+                        {searching && <p className="search-status">Recherche…</p>}
+
+                        {results !== null && results.clubs.length > 0 && (
+                            <ul className="club-results">
+                                {results.clubs.map((club) => (
+                                    <li key={club.id}>
+                                        <button type="button" onClick={() => onClubFound(club)}>{club.name}</button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+
+                        {results !== null && !alreadyExists && (
                             <div className="club-missing" role="status">
-                                <p>Aucun club ne s'appelle « {missingClub} ». Vérifie l'orthographe.</p>
+                                {results.clubs.length === 0 && <p>Aucun club ne contient « {results.text} ».</p>}
                                 {isLoggedIn ? (
-                                    <button type="button" className="button-quiet" disabled={creating} onClick={() => void createClub()}>
-                                        {creating ? "Création…" : `Créer le club « ${missingClub} »`}
+                                    <button type="button" className="button-quiet" disabled={creating} onClick={() => void createClub(results.text)}>
+                                        {creating ? "Création…" : `Créer le club « ${results.text} »`}
                                     </button>
                                 ) : (
-                                    <p>Tu es coach de ce club ? Connecte-toi pour le créer.</p>
+                                    results.clubs.length === 0 && <p>Tu es coach de ce club ? Connecte-toi pour le créer.</p>
                                 )}
                             </div>
                         )}
+                        {failed && <p className="message-error" role="alert">Le serveur ne répond pas. Réessaie dans un instant.</p>}
                         {error && <p className="message-error" role="alert">{error}</p>}
                     </form>
                 </div>

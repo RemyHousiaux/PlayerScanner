@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ClubRepository extends JpaRepository<Club, Long> {
@@ -13,4 +14,8 @@ public interface ClubRepository extends JpaRepository<Club, Long> {
     Optional<Club> findClubByName(@Param("clubName") String clubName);
 
     boolean existsByNameIgnoreCase(String name);
+
+    // Les 10 premiers clubs dont le nom contient ce texte, par ordre alphabétique
+    List<Club> findTop10ByNameContainingIgnoreCaseOrderByName(String text);
+
 }

@@ -8,6 +8,8 @@ import org.example.model.Club;
 import org.example.repository.ClubRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 
 @Service
 public class ClubService {
@@ -40,5 +42,13 @@ public class ClubService {
         Club saved = clubRepository.save(new Club(name));
         return new ClubSummary(saved.getId(), saved.getName());
     }
+
+    // Recherche pendant la saisie : "bi" trouve "RFC Bioul"
+    @Transactional
+    public List<ClubSummary> searchClubs(String text){
+        List<Club> clubs = clubRepository.findTop10ByNameContainingIgnoreCaseOrderByName(text.strip());
+        return clubs.stream().map(club -> new ClubSummary(club.getId(), club.getName())).toList();
+    }
+
 
 }
