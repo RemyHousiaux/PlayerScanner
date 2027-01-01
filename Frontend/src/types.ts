@@ -67,7 +67,7 @@ export interface PlayerInMatch {
     lastName: string;
     role: MatchPlayerRole;
     slot: number | null; // rond occupé sur le terrain (1 à 11), null si pas placé
-    rating: number;
+    rating: number | null; // null si le service de notes ne répond pas
     actions: PlayerAction[];
 }
 

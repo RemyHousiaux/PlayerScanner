@@ -1,5 +1,7 @@
 import {ActionType, PlayerInMatch} from "./types";
 import {useEffect, useRef} from "react";
+import { formatRating } from "./formatRating";
+
 
 const actionChoices: { type: ActionType; label: string}[] = [
     { type: "BUT", label: "But" },
@@ -37,7 +39,7 @@ function PlayerActions({player, error, sending, onAdd, onDelete, onReplace, onCl
     return (
         <dialog ref={dialogRef} className="picker" aria-labelledby="actions-title" onClose={onClose}>
             <h2 id="actions-title">
-                {player.firstName} {player.lastName} : {player.rating.toLocaleString("fr-BE")}
+                {player.firstName} {player.lastName} : {formatRating(player.rating)}
             </h2>
             {error && <p className="message-error" role="alert">{error}</p>}
             <div className="action-choices">
