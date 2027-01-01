@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { PlayerInMatch, TeamPlayer } from "./types";
+import { formatRating } from "./formatRating";
 
 type TeamSheetProps = {
     teamId: number;
@@ -41,7 +42,7 @@ function TeamSheet({ teamId, players, canEdit, onPlayerClick }: TeamSheetProps) 
                         <button type="button" disabled={!canEdit} onClick={() => onPlayerClick(player.playerId)}>
                             {player.firstName} {player.lastName}
                             <span className="came-off" role="img" aria-label="Sorti du terrain">⇄</span>
-                            <span className="team-sheet-info">{player.rating.toLocaleString("fr-BE")}</span>
+                            <span className="team-sheet-info">{formatRating(player.rating)}</span>
                         </button>
                     </li>
 

@@ -1,4 +1,5 @@
 import type { PlayerInMatch } from "./types";
+import { formatRating } from "./formatRating";
 
 // Le 4-4-2 : un rond par poste. x et y sont des pourcentages du terrain (0,0 = en haut à gauche).
 // Le numéro de slot est celui enregistré en base.
@@ -44,14 +45,14 @@ function Pitch({ players, canEdit, onSlotClick }: PitchProps) {
                         className={player ? "slot slot--filled" : "slot"}
                         style={{ left: `${position.x}%`, top: `${position.y}%` }}
                         disabled={!canEdit}
-                        aria-label={`${position.label} : ${player ? `${player.firstName} ${player.lastName}, note ${player.rating.toLocaleString("fr-BE")}` : "libre"}`}
+                        aria-label={`${position.label} : ${player ? `${player.firstName} ${player.lastName}, note ${formatRating(player.rating)}` : "libre"}`}
                         onClick={() => onSlotClick(position.slot)}
                     >
                         <span className="slot-circle">
                             {player ? player.firstName[0] + player.lastName[0] : canEdit && "+"}
                         </span>
                         <span className="slot-name">{player ? player.lastName : position.label}</span>
-                        {player && <span className="slot-rating">{player.rating.toLocaleString("fr-BE")}</span>}
+                        {player && <span className="slot-rating">{formatRating(player.rating)}</span>}
                     </button>
                 );
             })}
