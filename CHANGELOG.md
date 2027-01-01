@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/RemyHousiaux/PlayerScanner/compare/v1.0.0...v1.1.0) (2027-01-01)
+
+
+### Features
+
+* show matching clubs while typing ([bc2241d](https://github.com/RemyHousiaux/PlayerScanner/commit/bc2241dc1e511ccad48c50331001d5ae9c1eb100))
+* show matching clubs while typing ([e854b57](https://github.com/RemyHousiaux/PlayerScanner/commit/e854b57eb863ada600ed4f059e0152960a56b129))
+
 ## 1.0.0 (2027-01-01)
 
 
