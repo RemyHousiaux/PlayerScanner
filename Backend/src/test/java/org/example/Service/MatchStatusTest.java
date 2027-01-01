@@ -29,6 +29,7 @@ class MatchStatusTest {
     @Mock private TeamRepository teamRepository;
     @Mock private PlayerRepository playerRepository;
     @Mock private PlayerStatRepository playerStatRepository;
+    @Mock private RatingClient ratingClient;
 
     @InjectMocks private MatchService matchService;
 

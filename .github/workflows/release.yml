@@ -1,0 +1,84 @@
+# Publication d'une version : tourne à chaque push sur main.
+# 1. release-please tient à jour une PR de version (numéro + CHANGELOG), d'après les messages de commit.
+# 2. Quand on fusionne cette PR, les 2 images Docker sont publiées avec ce numéro de version.
+# 3. Render est prévenu et redémarre avec les nouvelles images.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  # ---------- Prépare la PR de version, ou crée la version si elle vient d'être fusionnée ----------
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Release-please
+        id: release
+        uses: googleapis/release-please-action@v4
+
+  # ---------- Construit et publie les 2 images (une machine par image) ----------
+  images:
+    needs: release
+    if: needs.release.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - folder: Backend
+            image: playerscanner-backend
+          - folder: RatingService
+            image: playerscanner-rating-service
+    steps:
+      - name: Récupérer le code de cette version
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+
+      # GITHUB_TOKEN est fourni par GitHub à chaque exécution : aucun mot de passe à enregistrer
+      - name: Se connecter au registre d'images de GitHub
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Deux étiquettes : le numéro de version, qui ne bouge plus, et latest, la plus récente
+      - name: Construire et publier l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.folder }}
+          push: true
+          tags: |
+            ghcr.io/remyhousiaux/${{ matrix.image }}:${{ needs.release.outputs.version }}
+            ghcr.io/remyhousiaux/${{ matrix.image }}:latest
+
+  # ---------- Demande à Render de prendre les nouvelles images ----------
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      RATING_HOOK: ${{ secrets.RENDER_RATING_DEPLOY_HOOK }}
+      BACKEND_HOOK: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}
+    steps:
+      - name: Redéployer les 2 services
+        run: |
+          for hook in "$RATING_HOOK" "$BACKEND_HOOK"; do
+            if [ -z "$hook" ]; then
+              echo "::warning::Adresse de déploiement Render manquante dans les secrets GitHub"
+            else
+              curl --fail --silent --show-error --output /dev/null --request POST "$hook"
+            fi
+          done

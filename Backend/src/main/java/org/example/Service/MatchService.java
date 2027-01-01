@@ -14,7 +14,10 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class MatchService {
@@ -24,15 +27,17 @@ public class MatchService {
     private final TeamRepository teamRepository;
     private final PlayerRepository playerRepository;
     private final PlayerStatRepository playerStatRepository;
+    private final RatingClient ratingClient;
 
-
-    public MatchService(MatchRepository matchRepository, MatchPlayerRepository matchPlayerRepository, TeamRepository teamRepository, PlayerRepository playerRepository, PlayerStatRepository playerStatRepository) {
+    public MatchService(MatchRepository matchRepository, MatchPlayerRepository matchPlayerRepository, TeamRepository teamRepository, PlayerRepository playerRepository, PlayerStatRepository playerStatRepository, RatingClient ratingClient) {
         this.matchRepository = matchRepository;
         this.matchPlayerRepository = matchPlayerRepository;
         this.teamRepository = teamRepository;
         this.playerRepository = playerRepository;
         this.playerStatRepository = playerStatRepository;
+        this.ratingClient = ratingClient;
     }
+
 
 
     @Transactional
@@ -79,7 +84,9 @@ public class MatchService {
         Match match = matchRepository.findMatchWithTeamsById(matchId).orElseThrow(() -> new NotFoundException("Match not found: " + matchId));
 
         List<PlayerStat> matchStats = playerStatRepository.findByMatchIdOrderById(matchId);
-        List<PlayerInMatch> players = matchPlayerRepository.findMatchLineUpByMatchId(matchId).stream().map(matchPlayer -> toPlayerInMatch(matchPlayer, matchStats)).toList();
+        List<MatchPlayer> lineUp = matchPlayerRepository.findMatchLineUpByMatchId(matchId);
+        Map<Long, BigDecimal> ratings = ratingClient.getRatings(pointsByPlayer(lineUp, matchStats));
+        List<PlayerInMatch> players = lineUp.stream().map(matchPlayer -> toPlayerInMatch(matchPlayer, matchStats, ratings)).toList();
         MatchTeam homeTeam = toMatchTeam(match.getHomeTeam());
         MatchTeam awayTeam = toMatchTeam(match.getAwayTeam());
         int homeScore = ScoreCalculator.countGoals(match.getHomeTeam(), matchStats);
@@ -248,12 +255,29 @@ public class MatchService {
         return new MatchTeam(team.getId(), team.getName(), team.isGhost());
     }
 
-    private PlayerInMatch toPlayerInMatch(MatchPlayer matchPlayer, List<PlayerStat> matchStats){
+
+    // Les points de chaque joueur du match : la clé est l'id du joueur
+    private Map<Long, List<BigDecimal>> pointsByPlayer(List<MatchPlayer> lineUp, List<PlayerStat> matchStats) {
+        Map<Long, List<BigDecimal>> pointsByPlayer = new HashMap<>();
+        for (MatchPlayer matchPlayer : lineUp) {
+            pointsByPlayer.put(matchPlayer.getPlayer().getId(), new ArrayList<>());
+        }
+        for (PlayerStat stat : matchStats) {
+            List<BigDecimal> points = pointsByPlayer.get(stat.getPlayer().getId());
+            if (points != null) { // null : ce joueur n'est plus dans la composition
+                points.add(stat.getPointsImpact());
+            }
+        }
+        return pointsByPlayer;
+    }
+
+
+    private PlayerInMatch toPlayerInMatch(MatchPlayer matchPlayer, List<PlayerStat> matchStats, Map<Long, BigDecimal> ratings){
         Player player = matchPlayer.getPlayer();
 
         // filter garde seulement les éléments qui respectent la condition (l'id du joueur de l'élément stat doit être égal à l'id du joueur donné)
         List<PlayerStat> playerStats = matchStats.stream().filter(playerStat -> playerStat.getPlayer().getId().equals(player.getId())).toList();
-        BigDecimal rating = RatingCalculator.calculate(playerStats);
+        BigDecimal rating = ratings.get(player.getId()); // null si le service de notes ne répond pas
         List<PlayerAction> actions = playerStats.stream().map(playerStat -> new PlayerAction(playerStat.getId(), playerStat.getActionType().getLabel())).toList();
 
         return new PlayerInMatch(player.getId(),player.getTeam().getId(),player.getFirstName(),player.getLastName(),matchPlayer.getRole(),matchPlayer.getSlot(),rating,actions);

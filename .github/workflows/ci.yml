@@ -29,6 +29,27 @@ jobs:
       - name: Compiler, tester et construire le jar
         run: mvn -B verify
 
+  # ---------- Service de notes : compile, teste et construit le jar ----------
+  rating-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: RatingService
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: RatingService/pom.xml
+
+      - name: Compiler, tester et construire le jar
+        run: mvn -B verify
+
   # ---------- Frontend : types, lint, build ----------
   frontend:
     runs-on: ubuntu-latest
