@@ -105,6 +105,16 @@ export async function searchClub(name: string): Promise<ClubSummary | null> {
     return (await response.json()) as ClubSummary;
 }
 
+// Les clubs dont le nom contient ce texte (10 au maximum). Liste vide si aucun ne correspond.
+export async function searchClubs(text: string): Promise<ClubSummary[]> {
+    const response = await fetch(`/api/clubs?name=${encodeURIComponent(text)}`);
+    if (!response.ok) {
+        throw new Error(`Erreur ${response.status}`);
+    }
+    return (await response.json()) as ClubSummary[];
+}
+
+
 // Les équipes d'un club
 export async function fetchClubTeams(clubId: number): Promise<Team[]> {
     const response = await fetch(`/api/clubs/${clubId}/teams`);

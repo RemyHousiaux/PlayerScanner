@@ -1,6 +1,7 @@
-import { useState, type KeyboardEvent, type ReactNode, type SubmitEvent } from "react";
-import { createMatch, fetchClubTeams, searchClub } from "../api";
+import {useState, type KeyboardEvent, type ReactNode, type SubmitEvent, useEffect} from "react";
+import { createMatch, fetchClubTeams} from "../api";
 import type { ClubSummary, Team } from "../types";
+import {useClubSearch} from "../useClubSearch";
 import { findFormError } from "../formValidation";
 import PageHeader from "../PageHeader";
 import "./Pages.css";
@@ -15,11 +16,10 @@ type CreateMatchPageProps = {
 function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatchPageProps) {
     // Recherche du club adverse
     const [clubName, setClubName] = useState("");
-    const [opponentClub, setOpponentClub] = useState<ClubSummary | null>(null);
+    const [opponentClub, setOpponentClub] = useState<ClubSummary | null>(null); // null = pas encore choisi
     const [opponentTeams, setOpponentTeams] = useState<Team[] | null>(null);
-    const [searching, setSearching] = useState(false);
-    const [searchError, setSearchError] = useState("");
-    const [missingClub, setMissingClub] = useState(""); // le nom cherché, s'il n'existe pas dans PlayerScanner
+    const [teamsError, setTeamsError] = useState("");
+
 
     // Le match lui-même
     const [atHome, setAtHome] = useState(true);
@@ -29,36 +29,44 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
-    // 1) Cherche le club adverse, puis 2) charge ses équipes
-    async function searchOpponent() {
-        const name = clubName.trim();
-        if (name === "") return;
+    // 1) Cherche les clubs pendant la saisie. Une fois l'adversaire choisi, il n'y a plus rien à chercher
+    const opponentChosen = opponentClub !== null || ghostName !== null;
+    const { results, searching, failed } = useClubSearch(opponentChosen ? "" : clubName);
 
-        setSearchError("");
-        setMissingClub("");
-        setGhostName(null);
-        setSearching(true);
+    // 2) Charge les équipes du club choisi
+    useEffect(() => {
+        if (opponentClub === null) return;
+
+        let outdated = false; // vrai si on a choisi un autre club pendant qu'on attendait la réponse
+        fetchClubTeams(opponentClub.id)
+            .then((teams) => {
+                // Une équipe ne peut pas jouer contre elle-même : on la retire de la liste
+                if (!outdated) setOpponentTeams(teams.filter((candidate) => candidate.id !== team.id));
+            })
+            .catch(() => {
+                if (!outdated) setTeamsError("Les équipes de ce club n'ont pas pu être chargées. Réessaie.");
+            });
+
+        return () => {
+            outdated = true;
+        };
+    }, [opponentClub, team.id]);
+
+    // Le texte du club change : on oublie l'adversaire choisi avant
+    function changeClubName(name: string) {
+        setClubName(name);
         setOpponentClub(null);
         setOpponentTeams(null);
         setOpponentTeamId("");
-
-        try {
-            const club = await searchClub(name);
-            if (club === null) {
-                setMissingClub(name);
-                return;
-            }
-            const teams = await fetchClubTeams(club.id);
-
-            setOpponentClub(club);
-            // Une équipe ne peut pas jouer contre elle-même : on la retire de la liste
-            setOpponentTeams(teams.filter((candidate) => candidate.id !== team.id));
-        } catch {
-            setSearchError("Le serveur ne répond pas. Réessaie dans un instant.");
-        } finally {
-            setSearching(false);
-        }
+        setGhostName(null);
+        setTeamsError("");
     }
+
+    function chooseClub(club: ClubSummary) {
+        changeClubName(club.name);
+        setOpponentClub(club);
+    }
+
 
     // L'adversaire n'est pas dans PlayerScanner : on passe au nom libre (pré-rempli, mais modifiable)
     function chooseGhostOpponent(name: string) {
@@ -66,13 +74,16 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
         setGhostName(name);
     }
 
-    // Entrée dans le champ du club = lancer la recherche (et pas créer le match)
+    // Entrée dans le champ du club = choisir le club s'il n'y en a qu'un (et pas créer le match)
     function handleClubKeyDown(event: KeyboardEvent<HTMLInputElement>) {
         if (event.key === "Enter") {
             event.preventDefault();
-            void searchOpponent();
+            if (results?.clubs.length === 1) {
+                chooseClub(results.clubs[0]);
+            }
         }
     }
+
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault(); // empêche le navigateur de recharger la page
@@ -133,29 +144,38 @@ function CreateMatchPage({ accountMenu, team, onCancel, onCreated }: CreateMatch
 
                     <label>
                         Club adverse
-                        <span className="match-form-row">
-                            <input
-                                placeholder="Ex. : JS Lustinoise"
-                                autoComplete="off"
-                                value={clubName}
-                                onChange={(event) => setClubName(event.target.value)}
-                                onKeyDown={handleClubKeyDown}
-                            />
-                            <button type="button" className="button-quiet" disabled={searching} onClick={() => void searchOpponent()}>
-                                {searching ? "Recherche…" : "Chercher"}
-                            </button>
-                        </span>
+                        <input
+                            placeholder="Ex. : JS Lustinoise"
+                            autoComplete="off"
+                            maxLength={100}
+                            value={clubName}
+                            onChange={(event) => changeClubName(event.target.value)}
+                            onKeyDown={handleClubKeyDown}
+                        />
                     </label>
-                    {searchError && <p className="message-error" role="alert">{searchError}</p>}
+                    {searching && <p>Recherche…</p>}
+                    {failed && <p className="message-error" role="alert">Le serveur ne répond pas. Réessaie dans un instant.</p>}
+                    {teamsError && <p className="message-error" role="alert">{teamsError}</p>}
 
-                    {missingClub && ghostName === null && (
+                    {results !== null && results.clubs.length > 0 && (
+                        <ul className="club-results">
+                            {results.clubs.map((club) => (
+                                <li key={club.id}>
+                                    <button type="button" onClick={() => chooseClub(club)}>{club.name}</button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+
+                    {results !== null && (
                         <div className="club-missing">
-                            <p>Aucun club « {missingClub} » sur PlayerScanner. Vérifie l'orthographe, ou joue contre lui quand même.</p>
-                            <button type="button" className="button-quiet" onClick={() => chooseGhostOpponent(missingClub)}>
-                                Jouer contre « {missingClub} »
+                            {results.clubs.length === 0 && <p>Aucun club ne contient « {results.text} ». Tu peux jouer contre lui quand même.</p>}
+                            <button type="button" className="button-quiet" onClick={() => chooseGhostOpponent(results.text)}>
+                                {results.clubs.length === 0 ? `Jouer contre « ${results.text} »` : "Mon adversaire n'est pas dans la liste"}
                             </button>
                         </div>
                     )}
+
 
                     {ghostName === null && opponentTeams !== null && opponentTeams.length === 0 && (
                         <p>{opponentClub?.name} n'a pas d'autre équipe disponible.</p>

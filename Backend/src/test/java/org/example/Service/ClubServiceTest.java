@@ -1,6 +1,7 @@
 package org.example.Service;
 
 import org.example.Exception.ConflictException;
+import org.example.dto.Club.ClubSummary;
 import org.example.model.Club;
 import org.example.repository.ClubRepository;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -45,4 +48,16 @@ class ClubServiceTest {
 
         verify(clubRepository, never()).save(any());
     }
+
+    @Test
+    void searchClubs_returnsTheMatchingClubs() {
+        // La recherche se fait sans les espaces autour du texte
+        when(clubRepository.findTop10ByNameContainingIgnoreCaseOrderByName("bi"))
+                .thenReturn(List.of(new Club("FC Biesme"), new Club("RFC Bioul")));
+
+        List<ClubSummary> clubs = clubService.searchClubs(" bi ");
+
+        assertEquals(List.of("FC Biesme", "RFC Bioul"), clubs.stream().map(ClubSummary::name).toList());
+    }
+
 }

@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/clubs")
 public class ClubController {
@@ -33,4 +35,10 @@ public class ClubController {
     public ResponseEntity<ClubSummary> getClubById(@PathVariable Long clubId){
         return ResponseEntity.ok(clubService.getClubById(clubId));
     }
+
+    @GetMapping
+    public ResponseEntity<List<ClubSummary>> searchClubs(@RequestParam String name){
+        return ResponseEntity.ok(clubService.searchClubs(name));
+    }
+
 }
