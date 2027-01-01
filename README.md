@@ -1,56 +1,103 @@
 # ⚽ PlayerScanner
 
-**PlayerScanner** est une application de suivi et de gestion des performances des joueurs lors de matchs de football, destinée aux coachs et aux spectateurs.
+**PlayerScanner** permet à un coach de football d'encoder les actions de ses joueurs au bord du terrain. Le score et la note de chaque joueur sont calculés automatiquement, et tout le monde peut suivre le match en direct.
+
+**🔗 Le site : https://player-scanner.vercel.app**
+
+> Le site utilise un hébergement gratuit qui s'endort sans visite : le premier chargement peut prendre environ une minute.
+
+*Projet réalisé pour le cours « Projet d'intégration de développement » (2026-2027).*
 
 ---
 
-## 📋 Règles du Projet & Fonctionnalités
+## Fonctionnalités
 
-### 🧢 1. Partie Coach
-* **Gestion des équipes** :
-  * Un coach doit créer une équipe (ex. *Réserve Bioul*).
-  * Il peut créer des équipes dans différents clubs (ex. *Réserve Bioul*, *P2 Lustin*, etc.).
-  * Une fois connecté à son profil, le coach peut sélectionner ses différentes équipes.
-* **Gestion des matchs & statistiques** :
-  * Création de matchs (ex. *Réserve Bioul – Réserve Lustin*).
-  * Attribution des rôles aux différents joueurs.
-  * Saisie et attribution des statistiques aux joueurs.
-  * Consultation de l'historique des matchs passés et des statistiques encodées.
+**Sans compte**
+- chercher un club, voir ses équipes et leurs matchs
+- suivre un match en direct : composition, score et notes
 
----
+**Avec un compte coach**
+- créer des clubs, des équipes et des joueurs
+- créer un match, même contre un adversaire qui n'utilise pas le site
+- composer son équipe et faire des remplacements
+- encoder les actions, qui font évoluer la note de chaque joueur entre 0 et 10
 
-### 👥 2. Partie Spectateur
-* **Connexion & Participation** :
-  * Possibilité de se connecter à un match créé par un coach via une recherche.
-  * Consultation des matchs passés et des statistiques associées.
+## Documentation
 
----
+| Document | Contenu |
+|---|---|
+| [Cahier des charges](Docs/cahier_des_charges.md) | besoins, règles, plan de réalisation, évolutions |
+| [Choix techniques](Docs/technical_choices.md) | architecture, schéma de la base, justifications |
+| [Analyse de sécurité](Docs/security.md) | protections en place et limites connues |
+| [Changelog](CHANGELOG.md) | nouveautés de chaque version |
 
-### 📊 3. Partie Évaluation & Système de Points
-Seul le coach pourra évaluer les joueurs.
+## Architecture
 
-* **Barème de notation** : Note globale comprise entre **0 et 10**.
-* **Mise à jour dynamique** : Les statistiques sont mises à jour à chaque itération/action du joueur.
+| Dossier | Rôle | Technologie |
+|---|---|---|
+| `Frontend` | interface | React, TypeScript, Vite |
+| `Backend` | comptes, clubs, équipes, matchs | Java 21, Spring Boot |
+| `RatingService` | calcul des notes | Java 21, Spring Boot |
 
-#### ⚽ Actions des joueurs de champ :
-* **But** : `+X points`
-* **Passe décisive** : `+X points`
-* **Erreur Décisive** : `-X points`
-* **Carton jaune** : `-X points`
-* **Carton rouge** : `-10 points`
+Le backend appelle le service de notes en HTTP. Si ce service est en panne, le site continue de fonctionner, sans les notes.
 
-#### 🧤 Actions spécifiques au gardien :
-* **Arrêt** : `+X points`
-* **But** : `+X points`
-* **Passe décisive** : `+X points`
-* **Goal concédé** : `-X points`
-* **Bonne relance** : `+X points`
-* **Mauvaise relance** : `-X points`
-* **Carton jaune** : `-X points`
-* **Carton rouge** : `-10 points`
+## Lancer le projet en local
 
----
+**Il faut** : Java 21, Maven, Node.js 22 ou plus récent, et Docker.
 
+Chaque commande se lance depuis la racine du projet, dans son propre terminal.
 
-## 🗄️ Schéma de la Base de Données
-![Schéma DB](docs/playerscanner-schema.png)
+```bash
+# 1. La base de données (port 5432)
+docker compose up -d
+
+# 2. Le service de notes (port 8081)
+cd RatingService
+mvn spring-boot:run
+
+# 3. Le backend (port 8080)
+cd Backend
+mvn spring-boot:run
+
+# 4. Le site (port 5173)
+cd Frontend
+npm install
+npm run dev
+```
+
+Ouvre ensuite http://localhost:5173 et crée un compte coach. Les tables et quelques données d'exemple sont créées au premier démarrage : cherche par exemple le club « RFC Bioul ».
+
+### Configuration
+
+Aucune variable n'est nécessaire en local. En ligne, elles remplacent les valeurs par défaut :
+
+| Variable | Service | Rôle |
+|---|---|---|
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Backend | accès à la base |
+| `RATING_SERVICE_URL` | Backend | adresse du service de notes |
+| `CORS_ALLOWED_ORIGINS` | Backend | sites autorisés à appeler l'API |
+| `SHOW_SQL` | Backend | affiche les requêtes SQL dans les logs |
+| `PORT` | les deux services | port d'écoute |
+
+## Tests
+
+```bash
+cd Backend
+mvn test
+
+cd RatingService
+mvn test
+```
+
+Ils sont aussi lancés par GitHub Actions à chaque Pull Request.
+
+## Images Docker
+
+Elles sont publiées à chaque version :
+
+- `ghcr.io/remyhousiaux/playerscanner-backend`
+- `ghcr.io/remyhousiaux/playerscanner-rating-service`
+
+## Licence
+
+[MIT](LICENSE)
